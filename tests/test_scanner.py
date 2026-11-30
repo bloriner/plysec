@@ -1,4 +1,4 @@
-"""Unit tests for CryptoShift scanner, agility scoring, and CycloneDX CBOM export."""
+"""Unit tests for PlySec scanner, agility scoring, and CycloneDX CBOM export."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from cryptoshift import CryptoScanner, Severity, generate_cbom, scan_path, scan_snippet
-from cryptoshift.cli import app
+from plysec import CryptoScanner, Severity, generate_cbom, scan_path, scan_snippet
+from plysec.cli import app
 
 DEMO_DIR = Path(__file__).resolve().parent.parent / "demo_vulnerable_app"
 
@@ -96,7 +96,7 @@ def test_multi_language_detection_ts_go_java_rust_and_yaml():
 
 def test_clean_vault_code_scores_100():
     clean_code = """
-from cryptoshift import Vault
+from plysec import Vault
 
 def encrypt_payload(data: bytes) -> str:
     return Vault.protect(data)
@@ -138,7 +138,7 @@ def test_scanner_skips_ignored_directories(tmp_path: Path):
     ignored.write_text('crypto.createHash("md5");', encoding="utf-8")
 
     clean = tmp_path / "app.py"
-    clean.write_text("from cryptoshift import Vault\n", encoding="utf-8")
+    clean.write_text("from plysec import Vault\n", encoding="utf-8")
 
     report = CryptoScanner().scan_path(tmp_path)
     assert report.scanned_files == 1

@@ -30,7 +30,7 @@ class VaultError(Exception):
 
 
 class VaultConfigError(VaultError):
-    """Raised when cryptoshift.yaml policy or key material is invalid."""
+    """Raised when plysec.yaml policy or key material is invalid."""
 
 
 class VaultTamperError(VaultError):
@@ -82,7 +82,7 @@ def _parse_key_material(spec: str, key_version: str) -> bytes:
 
 @dataclass(slots=True)
 class VaultPolicy:
-    """Declarative policy loaded from `cryptoshift.yaml`."""
+    """Declarative policy loaded from `plysec.yaml`."""
 
     version: int = 1
     active_key_version: str = "v1"
@@ -166,7 +166,7 @@ class Vault:
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> "Vault":
-        """Instantiate a Vault from a `cryptoshift.yaml` file."""
+        """Instantiate a Vault from a `plysec.yaml` file."""
         return cls(VaultPolicy.from_yaml(path))
 
     @classmethod
@@ -182,12 +182,12 @@ class Vault:
     @classmethod
     def _get_default(cls) -> "Vault":
         if cls._default_instance is None:
-            default_path = Path("cryptoshift.yaml")
+            default_path = Path("plysec.yaml")
             if default_path.is_file():
                 cls._default_instance = cls.from_yaml(default_path)
             else:
                 raise VaultConfigError(
-                    "Vault is not configured. Call Vault.configure('cryptoshift.yaml') "
+                    "Vault is not configured. Call Vault.configure('plysec.yaml') "
                     "or instantiate Vault.from_yaml(...)."
                 )
         return cls._default_instance
@@ -203,7 +203,7 @@ class Vault:
             algorithm=hashes.SHA256(),
             length=32,
             salt=None,
-            info=f"cryptoshift:v1:{key_version}:layer:{layer_index}:{layer_name}".encode("utf-8"),
+            info=f"plysec:v1:{key_version}:layer:{layer_index}:{layer_name}".encode("utf-8"),
         )
         return hkdf.derive(master_key)
 
@@ -270,7 +270,7 @@ class Vault:
     def decrypt(self, token: str, aad: bytes | None = None) -> bytes:
         """Verify and peel all AEAD layers (outer-to-inner) using envelope metadata."""
         if not isinstance(token, str) or not token.startswith(ENVELOPE_PREFIX):
-            raise VaultTamperError("Invalid CryptoShift Vault token prefix.")
+            raise VaultTamperError("Invalid PlySec Vault token prefix.")
 
         raw_json = _b64u_decode(token[len(ENVELOPE_PREFIX):])
         try:

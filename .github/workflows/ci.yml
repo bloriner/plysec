@@ -28,5 +28,5 @@ jobs:
       - name: Run pytest (zero warnings)
         run: pytest -v -W error
 
-      - name: Self-scan — cryptoshift must score >= 95
-        run: cryptoshift scan ./src --fail-under 95
+      - name: Self-scan â€” plysec must score >= 95
+        run: plysec scan ./src --fail-under 95

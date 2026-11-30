@@ -1,4 +1,4 @@
-"""Mock vulnerable authentication microservice for CryptoShift audit demos."""
+"""Mock vulnerable authentication microservice for PlySec audit demos."""
 
 import hashlib
 import oqs

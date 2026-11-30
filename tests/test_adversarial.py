@@ -1,4 +1,4 @@
-"""Adversarial edge-case tests for CryptoShift v0.2.0."""
+"""Adversarial edge-case tests for PlySec v0.2.0."""
 
 from __future__ import annotations
 
@@ -11,17 +11,17 @@ import httpx
 import pytest
 from httpx import ASGITransport
 
-# ── import API app ──────────────────────────────────────────────────────────
+# â”€â”€ import API app â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from api.index import _rate_buckets, app  # noqa: E402
-from cryptoshift import generate_sarif, scan_snippet, shield_badge_md  # noqa: E402
-from cryptoshift.simulate import simulate_break  # noqa: E402
-from cryptoshift.vault import Vault, VaultTamperError  # noqa: E402
+from plysec import generate_sarif, scan_snippet, shield_badge_md  # noqa: E402
+from plysec.simulate import simulate_break  # noqa: E402
+from plysec.vault import Vault, VaultTamperError  # noqa: E402
 
-# ── async test helper ───────────────────────────────────────────────────────
+# â”€â”€ async test helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _request(method: str, url: str, **kwargs) -> httpx.Response:
     async def _inner():
@@ -64,7 +64,7 @@ def test_binary_file_disguised_as_py(tmp_path: Path):
 
 def _make_vault(tmp_path: Path) -> Vault:
     key = Vault.generate_master_key()
-    policy_file = tmp_path / "cryptoshift.yaml"
+    policy_file = tmp_path / "plysec.yaml"
     policy_file.write_text(
         f'version: 1\nactive_key_version: "v1"\nlayers:\n  - "aes-256-gcm"\n  - "chacha20-poly1305"\nkeys:\n  v1: "{key}"\n',
         encoding="utf-8",
@@ -75,7 +75,7 @@ def _make_vault(tmp_path: Path) -> Vault:
 def test_truncated_vault_token(tmp_path: Path):
     vault = _make_vault(tmp_path)
     token = vault.protect(b"secret data")
-    # Truncate to 20 chars — clearly invalid
+    # Truncate to 20 chars â€” clearly invalid
     truncated = token[:20]
     with pytest.raises(VaultTamperError):
         vault.unprotect(truncated)
@@ -108,7 +108,7 @@ def test_vault_bit_flip(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# API: oversized payload → 422
+# API: oversized payload â†’ 422
 # ---------------------------------------------------------------------------
 
 def test_oversized_api_payload():
@@ -124,7 +124,7 @@ def test_oversized_simulate_payload():
 
 
 # ---------------------------------------------------------------------------
-# API: rate limiting → 429
+# API: rate limiting â†’ 429
 # ---------------------------------------------------------------------------
 
 _TEST_IP = "192.0.2.99"
@@ -163,8 +163,8 @@ h = hashlib.md5(b"test").hexdigest()
 """
 
 _CLEAN_CODE = """
-from cryptoshift import Vault
-vault = Vault(policy_path="cryptoshift.yaml")
+from plysec import Vault
+vault = Vault(policy_path="plysec.yaml")
 token = vault.protect(b"clean")
 """
 
@@ -224,7 +224,7 @@ def test_shield_badge_high_score():
     badge = shield_badge_md(96)
     assert "brightgreen" in badge
     assert "96" in badge
-    assert "cryptoshift.vercel.app" in badge
+    assert "plysec.dev" in badge
 
 
 def test_shield_badge_low_score():
@@ -251,8 +251,8 @@ def test_symlink_scan_does_not_crash(tmp_path: Path):
     except OSError:
         pytest.skip("Symlinks not supported on this platform")
 
-    # scan_snippet on the real file — ensure no crash with symlinks present in a dir
-    from cryptoshift.scanner import scan_path
+    # scan_snippet on the real file â€” ensure no crash with symlinks present in a dir
+    from plysec.scanner import scan_path
     report = scan_path(tmp_path)
     assert report.scanned_files >= 1
 

@@ -1,4 +1,4 @@
-"""Vercel Serverless & Local FastAPI entrypoint for CryptoShift Live Audit — hardened v0.2.0."""
+"""Vercel Serverless & Local FastAPI entrypoint for PlySec Live Audit â€” hardened v0.2.0."""
 
 from __future__ import annotations
 
@@ -17,15 +17,15 @@ SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from cryptoshift import __version__, generate_cbom, generate_sarif, scan_snippet, shield_badge_md  # noqa: E402
-from cryptoshift.simulate import simulate_break  # noqa: E402
+from plysec import __version__, generate_cbom, generate_sarif, scan_snippet, shield_badge_md  # noqa: E402
+from plysec.simulate import simulate_break  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # App & security headers middleware
 # ---------------------------------------------------------------------------
 
 app = FastAPI(
-    title="CryptoShift Live Audit API",
+    title="PlySec Live Audit API",
     version=__version__,
     description="Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner API",
     # Strip internal detail from auto-generated error responses
@@ -34,10 +34,10 @@ app = FastAPI(
     redoc_url=None,
 )
 
-# CORS — allow production, preview deployments, and local dev only
+# CORS â€” allow production, preview deployments, and local dev only
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://cryptoshift.*\.vercel\.app|http://localhost(:\d+)?|http://127\.0\.0\.1(:\d+)?",
+    allow_origin_regex=r"https://plysec.*\.vercel\.app|http://localhost(:\d+)?|http://127\.0\.0\.1(:\d+)?",
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Accept"],
     max_age=600,
@@ -55,7 +55,7 @@ async def add_security_headers(request: Request, call_next):
 
 
 # ---------------------------------------------------------------------------
-# Rate limiting — sliding window, per IP, in-process (burst protection)
+# Rate limiting â€” sliding window, per IP, in-process (burst protection)
 # ---------------------------------------------------------------------------
 
 _RATE_LIMIT = 15          # max requests per window
@@ -89,7 +89,7 @@ def _check_rate_limit(request: Request) -> JSONResponse | None:
 
 
 # ---------------------------------------------------------------------------
-# Generic exception handler — no stack traces in responses
+# Generic exception handler â€” no stack traces in responses
 # ---------------------------------------------------------------------------
 
 @app.exception_handler(Exception)
@@ -98,7 +98,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
 
 
 # ---------------------------------------------------------------------------
-# Request/response models — strict payload caps
+# Request/response models â€” strict payload caps
 # ---------------------------------------------------------------------------
 
 _MAX_CODE = 50 * 1024  # 50 KB hard cap
@@ -162,9 +162,9 @@ SAMPLES: dict[str, dict[str, str]] = {
         "label": "Clean Agile Vault Code",
         "filename": "payments.py",
         "code": (
-            'from cryptoshift import Vault\n\n'
+            'from plysec import Vault\n\n'
             '# All crypto isolated behind policy-driven Vault abstraction\n'
-            'vault = Vault(policy_path="cryptoshift.yaml")\n\n'
+            'vault = Vault(policy_path="plysec.yaml")\n\n'
             'def encrypt_card(card_number: str) -> str:\n'
             '    token = vault.protect(card_number.encode())\n'
             '    return token\n\n'
@@ -202,7 +202,7 @@ def health() -> dict[str, str]:
     return {
         "status": "ok",
         "version": __version__,
-        "engine": "cryptoshift-ast-hybrid",
+        "engine": "plysec-ast-hybrid",
     }
 
 

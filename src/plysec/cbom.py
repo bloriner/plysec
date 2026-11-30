@@ -80,7 +80,7 @@ def generate_cbom(report: ScanReport, tool_version: str = "0.1.0") -> dict[str, 
                 {
                     "id": sample.rule_id,
                     "source": {
-                        "name": "CryptoShift Post-Quantum & Agility Policy Engine",
+                        "name": "PlySec Post-Quantum & Agility Policy Engine",
                         "reference": sample.reference,
                     },
                     "ratings": [
@@ -106,7 +106,7 @@ def generate_cbom(report: ScanReport, tool_version: str = "0.1.0") -> dict[str, 
                 "components": [
                     {
                         "type": "application",
-                        "name": "cryptoshift",
+                        "name": "plysec",
                         "version": tool_version,
                     }
                 ]
@@ -116,15 +116,15 @@ def generate_cbom(report: ScanReport, tool_version: str = "0.1.0") -> dict[str, 
                 "name": report.target,
             },
             "properties": [
-                {"name": "cryptoshift:agilityScore", "value": str(report.agility_score)},
-                {"name": "cryptoshift:grade", "value": report.grade},
-                {"name": "cryptoshift:scannedFiles", "value": str(report.scanned_files)},
+                {"name": "plysec:agilityScore", "value": str(report.agility_score)},
+                {"name": "plysec:grade", "value": report.grade},
+                {"name": "plysec:scannedFiles", "value": str(report.scanned_files)},
                 {
-                    "name": "cryptoshift:estimatedRemediationHours",
+                    "name": "plysec:estimatedRemediationHours",
                     "value": str(report.estimated_remediation_hours),
                 },
                 {
-                    "name": "cryptoshift:estimatedRemediationCostUsd",
+                    "name": "plysec:estimatedRemediationCostUsd",
                     "value": str(report.estimated_remediation_cost_usd),
                 },
             ],

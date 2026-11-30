@@ -156,7 +156,7 @@ _REGEX_RULES: tuple[RegexRule, ...] = (
             r"""(?:createCipheriv\(\s*['"](?:des|des-ede3|des3|rc4|bf-cbc)[^'"]*['"]|Cipher\.getInstance\(\s*["'](?:DES|DESede|RC4|AES/ECB)[^"']*["']|["']crypto/(?:des|rc4)["']|\bdes::|\brc4::)""",
             re.IGNORECASE,
         ),
-        remediation="Replace broken/unauthenticated ciphers with braided AES-256-GCM + ChaCha20-Poly1305 via cryptoshift.Vault.",
+        remediation="Replace broken/unauthenticated ciphers with braided AES-256-GCM + ChaCha20-Poly1305 via plysec.Vault.",
         remediation_hours=3.0,
         reference="NIST SP 800-131A / CWE-327",
         extensions=_NON_PY_CODE_EXTS,
@@ -182,7 +182,7 @@ _REGEX_RULES: tuple[RegexRule, ...] = (
         category="HARDCODED_SECRET",
         primitive="HARDCODED_PRIVATE_KEY",
         pattern=_PEM_PRIVATE_KEY_RE,
-        remediation="Revoke key immediately, move secrets to KMS/env injection, and wrap payload encryption in cryptoshift.Vault.",
+        remediation="Revoke key immediately, move secrets to KMS/env injection, and wrap payload encryption in plysec.Vault.",
         remediation_hours=3.0,
         reference="CWE-798 / Zero-Trust Secret Hygiene",
         extensions=_CODE_EXTS | _CONFIG_EXTS,
@@ -194,7 +194,7 @@ _REGEX_RULES: tuple[RegexRule, ...] = (
         category="HARDCODED_SECRET",
         primitive="HARDCODED_SECRET_KEY",
         pattern=_HARDCODED_SECRET_RE,
-        remediation="Load keys via `env:` references in cryptoshift.yaml and rotate compromised key versions.",
+        remediation="Load keys via `env:` references in plysec.yaml and rotate compromised key versions.",
         remediation_hours=2.0,
         reference="CWE-798 / OWASP A02",
         extensions=_CODE_EXTS | _CONFIG_EXTS,
@@ -208,7 +208,7 @@ _REGEX_RULES: tuple[RegexRule, ...] = (
         pattern=re.compile(
             r"""(?i)(?:tls_min_version|min_tls|ssl_protocol|cipher|algorithm|hash_alg|encryption)\s*[:=]\s*["']?(?:TLSv1\.0|TLSv1\.1|SSLv3|md5|sha1|des|3des|rc4|rsa-1024)["']?(?:\s|$|,)"""
         ),
-        remediation="Enforce TLSv1.3 and migrate cipher configuration to cryptoshift.yaml braided AEAD policy.",
+        remediation="Enforce TLSv1.3 and migrate cipher configuration to plysec.yaml braided AEAD policy.",
         remediation_hours=1.5,
         reference="PCI-DSS 4.0 / RFC 8996",
         extensions=_CONFIG_EXTS,
@@ -268,7 +268,7 @@ class _PythonCryptoASTVisitor(ast.NodeVisitor):
         self.has_hybrid_marker = has_hybrid_marker
         self.findings: list[Finding] = []
         self.direct_crypto_imports: list[tuple[int, int, str]] = []
-        self.uses_cryptoshift = False
+        self.uses_plysec = False
 
     def _snippet(self, lineno: int) -> str:
         if 1 <= lineno <= len(self.lines):
@@ -310,8 +310,8 @@ class _PythonCryptoASTVisitor(ast.NodeVisitor):
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
             root = alias.name.split(".")[0]
-            if root == "cryptoshift":
-                self.uses_cryptoshift = True
+            if root == "plysec":
+                self.uses_plysec = True
             elif root in _DIRECT_CRYPTO_IMPORT_PYTHON:
                 self.direct_crypto_imports.append((node.lineno, node.col_offset + 1, alias.name))
         self.generic_visit(node)
@@ -319,8 +319,8 @@ class _PythonCryptoASTVisitor(ast.NodeVisitor):
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if node.module:
             root = node.module.split(".")[0]
-            if root == "cryptoshift":
-                self.uses_cryptoshift = True
+            if root == "plysec":
+                self.uses_plysec = True
             elif root in _DIRECT_CRYPTO_IMPORT_PYTHON:
                 self.direct_crypto_imports.append((node.lineno, node.col_offset + 1, node.module))
         self.generic_visit(node)
@@ -391,7 +391,7 @@ class _PythonCryptoASTVisitor(ast.NodeVisitor):
                 severity=Severity.CRITICAL,
                 category="BROKEN_PRIMITIVE",
                 primitive=func_name,
-                remediation="Replace with cryptoshift.Vault (AES-256-GCM + ChaCha20-Poly1305 braided AEAD).",
+                remediation="Replace with plysec.Vault (AES-256-GCM + ChaCha20-Poly1305 braided AEAD).",
                 remediation_hours=3.0,
                 reference="NIST SP 800-131A / CWE-327",
             )
@@ -504,7 +504,7 @@ def _extract_standalone_pqc_call(node: ast.Call, lower_name: str) -> str | None:
 
 def _is_wrapper_file(rel_path: str) -> bool:
     norm = rel_path.replace("\\", "/").lower()
-    return norm.endswith("vault.py") or "/cryptoshift/" in norm or norm.startswith("src/cryptoshift/")
+    return norm.endswith("vault.py") or "/plysec/" in norm or norm.startswith("src/plysec/")
 
 
 def _should_scan_file(path: Path) -> bool:
@@ -608,7 +608,7 @@ class CryptoScanner:
             if (
                 not stripped
                 or stripped.startswith(("#", "//", "/*", "*"))
-                or "cryptoshift:ignore" in line_text
+                or "plysec:ignore" in line_text
             ):
                 continue
             for rule in _REGEX_RULES:
@@ -663,7 +663,7 @@ class CryptoScanner:
                         snippet=f"import {mod_name}",
                         remediation=(
                             "Consolidate direct cryptographic library imports behind a single "
-                            "policy-driven wrapper using cryptoshift.Vault."
+                            "policy-driven wrapper using plysec.Vault."
                         ),
                         remediation_hours=2.0,
                         reference="NIST Crypto-Agility Architecture / Zero-Trust Policy",

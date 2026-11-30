@@ -23,7 +23,7 @@ def test_health_endpoint():
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "ok"
-    assert body["engine"] == "cryptoshift-ast-hybrid"
+    assert body["engine"] == "plysec-ast-hybrid"
 
 
 def test_samples_and_landing_page():
@@ -36,7 +36,7 @@ def test_samples_and_landing_page():
 
     home_res = _request("GET", "/")
     assert home_res.status_code == 200
-    assert "CryptoShift" in home_res.text
+    assert "PlySec" in home_res.text
 
 
 def test_scan_endpoint_returns_score_findings_and_cbom():

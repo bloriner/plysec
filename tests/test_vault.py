@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from cryptoshift import Vault, VaultConfigError, VaultTamperError
+from plysec import Vault, VaultConfigError, VaultTamperError
 
 
 def _write_policy(path: Path, content: str) -> Path:
@@ -23,7 +23,7 @@ def test_vault_roundtrip_braided_layers_and_class_api(tmp_path: Path, monkeypatc
     monkeypatch.setenv("CS_TEST_KEY_V2", k2)
 
     policy_file = _write_policy(
-        tmp_path / "cryptoshift.yaml",
+        tmp_path / "plysec.yaml",
         """
 version: 1
 active_key_version: "v2"
@@ -51,7 +51,7 @@ def test_vault_tamper_detection(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     k1 = Vault.generate_master_key()
     monkeypatch.setenv("CS_TAMPER_KEY", k1)
     policy_file = _write_policy(
-        tmp_path / "cryptoshift.yaml",
+        tmp_path / "plysec.yaml",
         """
 version: 1
 active_key_version: "v1"
@@ -100,7 +100,7 @@ def test_vault_policy_cipher_and_key_rotation(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setenv("CS_ROT_V1", k1)
     monkeypatch.setenv("CS_ROT_V2", k2)
 
-    policy_path = tmp_path / "cryptoshift.yaml"
+    policy_path = tmp_path / "plysec.yaml"
     _write_policy(
         policy_path,
         """

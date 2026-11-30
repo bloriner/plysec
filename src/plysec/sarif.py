@@ -16,12 +16,12 @@ _RULE_HELP: dict[str, str] = {
     "CS-CRIT-003": "Replace broken/unauthenticated ciphers with braided AES-256-GCM + ChaCha20-Poly1305.",
     "CS-CRIT-004": "Eliminate RSA-1024 immediately; migrate to hybrid X25519 + ML-KEM-768.",
     "CS-CRIT-005": "Revoke key immediately; move secrets to KMS/env injection.",
-    "CS-CRIT-006": "Load keys via env: references in cryptoshift.yaml and rotate compromised versions.",
-    "CS-CRIT-007": "Enforce TLS 1.3 minimum; migrate cipher config to cryptoshift.yaml braided AEAD.",
+    "CS-CRIT-006": "Load keys via env: references in plysec.yaml and rotate compromised versions.",
+    "CS-CRIT-007": "Enforce TLS 1.3 minimum; migrate cipher config to plysec.yaml braided AEAD.",
     "CS-HIGH-001": "Never deploy standalone ML-KEM/Kyber. Compose hybrid X25519 + ML-KEM-768.",
     "CS-HIGH-002": "Replace hardcoded RSA-2048 with policy-driven rotation and hybrid PQC path.",
     "CS-HIGH-003": "Abstract signing/key generation behind a versioned policy layer.",
-    "CS-DEBT-001": "Consolidate direct crypto imports behind cryptoshift.Vault policy wrapper.",
+    "CS-DEBT-001": "Consolidate direct crypto imports behind plysec.Vault policy wrapper.",
 }
 
 
@@ -30,9 +30,9 @@ def _make_rule(rule_id: str, finding: Finding) -> dict:
         "id": rule_id,
         "name": rule_id.replace("-", ""),
         "shortDescription": {"text": finding.title},
-        "fullDescription": {"text": f"{finding.title} — {_RULE_HELP.get(rule_id, finding.remediation)}"},
+        "fullDescription": {"text": f"{finding.title} â€” {_RULE_HELP.get(rule_id, finding.remediation)}"},
         "defaultConfiguration": {"level": _SEVERITY_TO_SARIF[finding.severity]},
-        "helpUri": f"https://cryptoshift.vercel.app#{rule_id.lower()}",
+        "helpUri": f"https://plysec.dev#{rule_id.lower()}",
         "properties": {
             "tags": ["security", "cryptography", "post-quantum"],
             "severity": finding.severity.value,
@@ -96,9 +96,9 @@ def generate_sarif(report: ScanReport, tool_version: str = "0.1.0") -> dict:
             {
                 "tool": {
                     "driver": {
-                        "name": "cryptoshift",
+                        "name": "plysec",
                         "version": tool_version,
-                        "informationUri": "https://cryptoshift.vercel.app",
+                        "informationUri": "https://plysec.dev",
                         "rules": list(rules_by_id.values()),
                         "properties": {
                             "tags": ["security", "cryptography", "post-quantum", "cbom"],
@@ -107,8 +107,8 @@ def generate_sarif(report: ScanReport, tool_version: str = "0.1.0") -> dict:
                 },
                 "results": results,
                 "automationDetails": {
-                    "description": {"text": "CryptoShift Zero-Trust CBOM & Post-Quantum Scan"},
-                    "id": f"cryptoshift/{report.target}",
+                    "description": {"text": "PlySec Zero-Trust CBOM & Post-Quantum Scan"},
+                    "id": f"plysec/{report.target}",
                 },
                 "properties": {
                     "cryptoAgilityScore": report.agility_score,
@@ -126,4 +126,4 @@ def shield_badge_md(score: int) -> str:
     label = "Crypto--Agility%20Score"
     message = f"{score}%2F100"
     url = f"https://img.shields.io/badge/{label}-{message}-{color}"
-    return f"[![Crypto-Agility Score]({url})](https://cryptoshift.vercel.app)"
+    return f"[![Crypto-Agility Score]({url})](https://plysec.dev)"

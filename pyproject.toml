@@ -3,14 +3,14 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cryptoshift"
+name = "plysec"
 version = "0.1.0"
 description = "Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner + Policy-Driven Matryoshka AEAD Vault SDK"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [
-  { name = "CryptoShift Security" }
+  { name = "PlySec Security" }
 ]
 keywords = [
   "cryptography",
@@ -51,7 +51,7 @@ dev = [
 ]
 
 [project.scripts]
-cryptoshift = "cryptoshift.cli:main"
+plysec = "plysec.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

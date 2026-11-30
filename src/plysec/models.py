@@ -1,4 +1,4 @@
-"""Core data models for CryptoShift scans, findings, and reports."""
+"""Core data models for PlySec scans, findings, and reports."""
 
 from __future__ import annotations
 

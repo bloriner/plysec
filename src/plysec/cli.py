@@ -1,4 +1,4 @@
-"""Rich + Typer CLI entrypoint for CryptoShift."""
+"""Rich + Typer CLI entrypoint for PlySec."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from .simulate import simulate_break
 from .vault import Vault
 
 app = typer.Typer(
-    name="cryptoshift",
+    name="plysec",
     help="Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner + Matryoshka AEAD Vault.",
     no_args_is_help=True,
 )
@@ -68,7 +68,7 @@ def _render_report(report: ScanReport) -> None:
     console.print(
         Panel(
             summary,
-            title=f"[bold cyan]CryptoShift Zero-Trust Audit[/bold cyan] - [dim]{report.target}[/dim]",
+            title=f"[bold cyan]PlySec Zero-Trust Audit[/bold cyan] - [dim]{report.target}[/dim]",
             border_style="cyan",
             padding=(1, 2),
         )
@@ -107,10 +107,10 @@ def _render_report(report: ScanReport) -> None:
     console.print(
         Panel(
             "[bold]Next Steps:[/bold]\n"
-            "  1. Generate policy config: [cyan]cryptoshift init[/cyan]\n"
+            "  1. Generate policy config: [cyan]plysec init[/cyan]\n"
             "  2. Replace raw crypto calls with [cyan]Vault.protect(data)[/cyan] / [cyan]Vault.unprotect(token)[/cyan]\n"
-            "  3. Export CycloneDX CBOM: [cyan]cryptoshift scan <path> --cbom cbom.json[/cyan]\n"
-            "  4. Export SARIF for GitHub: [cyan]cryptoshift scan <path> --sarif findings.sarif[/cyan]",
+            "  3. Export CycloneDX CBOM: [cyan]plysec scan <path> --cbom cbom.json[/cyan]\n"
+            "  4. Export SARIF for GitHub: [cyan]plysec scan <path> --sarif findings.sarif[/cyan]",
             title="Remediation Playbook",
             border_style="blue",
         )
@@ -217,10 +217,10 @@ def simulate(
 
 @app.command()
 def init(
-    output: Path = typer.Option(Path("cryptoshift.yaml"), "--output", "-o", help="Policy file path."),
+    output: Path = typer.Option(Path("plysec.yaml"), "--output", "-o", help="Policy file path."),
     force: bool = typer.Option(False, "--force", help="Overwrite existing policy file."),
 ) -> None:
-    """Create a starter `cryptoshift.yaml` Matryoshka AEAD policy file."""
+    """Create a starter `plysec.yaml` Matryoshka AEAD policy file."""
     if output.exists() and not force:
         console.print(f"[yellow]Policy file already exists:[/yellow] {output} (use --force to overwrite)")
         raise typer.Exit(code=1)
@@ -232,23 +232,23 @@ def init(
         '  - "aes-256-gcm"\n'
         '  - "chacha20-poly1305"\n'
         "keys:\n"
-        '  v1: "env:CRYPTOSHIFT_MASTER_KEY_V1"\n'
+        '  v1: "env:PLYSEC_MASTER_KEY_V1"\n'
     )
     output.write_text(template, encoding="utf-8")
-    console.print(f"[green]Created CryptoShift policy at[/green] [bold]{output}[/bold]")
-    console.print(f"Generate a master key with: [cyan]cryptoshift keygen[/cyan]")
+    console.print(f"[green]Created PlySec policy at[/green] [bold]{output}[/bold]")
+    console.print(f"Generate a master key with: [cyan]plysec keygen[/cyan]")
 
 
 @app.command()
 def keygen() -> None:
-    """Generate a 256-bit URL-safe base64 master key for `cryptoshift.yaml`."""
+    """Generate a 256-bit URL-safe base64 master key for `plysec.yaml`."""
     typer.echo(Vault.generate_master_key())
 
 
 @app.command()
 def version() -> None:
-    """Display installed CryptoShift version."""
-    typer.echo(f"cryptoshift {__version__}")
+    """Display installed PlySec version."""
+    typer.echo(f"plysec {__version__}")
 
 
 def main() -> None:

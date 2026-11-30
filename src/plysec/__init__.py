@@ -1,4 +1,4 @@
-"""CryptoShift: Zero-Trust CBOM Scanner & Policy-Driven Matryoshka AEAD Vault."""
+"""PlySec: Zero-Trust CBOM Scanner & Policy-Driven Matryoshka AEAD Vault."""
 
 from .cbom import generate_cbom
 from .models import Finding, ScanReport, Severity
