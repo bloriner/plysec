@@ -31,8 +31,8 @@ def test_samples_and_landing_page():
     assert samples_res.status_code == 200
     samples = samples_res.json()
     assert "python" in samples
-    assert "typescript" in samples
-    assert "yaml" in samples
+    assert "pqc_exposure" in samples
+    assert len(samples) >= 3
 
     home_res = _request("GET", "/")
     assert home_res.status_code == 200

@@ -19,7 +19,8 @@ keywords = [
   "cyclonedx",
   "crypto-agility",
   "security-scanner",
-  "aead"
+  "aead",
+  "sarif",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -46,6 +47,7 @@ dev = [
   "pytest>=8.2.0",
   "httpx>=0.27.0",
   "uvicorn>=0.30.0",
+  "ruff>=0.4.0",
 ]
 
 [project.scripts]
@@ -57,3 +59,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["demo_vulnerable_app/", ".venv/"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "F401"]

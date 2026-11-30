@@ -16,7 +16,9 @@ from rich.text import Text
 from . import __version__
 from .cbom import generate_cbom
 from .models import ScanReport, Severity
+from .sarif import generate_sarif, shield_badge_md
 from .scanner import CryptoScanner
+from .simulate import simulate_break
 from .vault import Vault
 
 app = typer.Typer(
@@ -107,7 +109,8 @@ def _render_report(report: ScanReport) -> None:
             "[bold]Next Steps:[/bold]\n"
             "  1. Generate policy config: [cyan]cryptoshift init[/cyan]\n"
             "  2. Replace raw crypto calls with [cyan]Vault.protect(data)[/cyan] / [cyan]Vault.unprotect(token)[/cyan]\n"
-            "  3. Export CycloneDX CBOM: [cyan]cryptoshift scan <path> --cbom cbom.json[/cyan]",
+            "  3. Export CycloneDX CBOM: [cyan]cryptoshift scan <path> --cbom cbom.json[/cyan]\n"
+            "  4. Export SARIF for GitHub: [cyan]cryptoshift scan <path> --sarif findings.sarif[/cyan]",
             title="Remediation Playbook",
             border_style="blue",
         )
@@ -118,6 +121,8 @@ def _render_report(report: ScanReport) -> None:
 def scan(
     path: Path = typer.Argument(..., help="Directory or file path to audit."),
     cbom: Optional[Path] = typer.Option(None, "--cbom", help="Write CycloneDX CBOM JSON to this file."),
+    sarif: Optional[Path] = typer.Option(None, "--sarif", help="Write SARIF 2.1.0 output for GitHub Code Scanning."),
+    badge: bool = typer.Option(False, "--badge", help="Print a Markdown shield badge for the README."),
     json_output: bool = typer.Option(False, "--json", help="Print JSON scan report to stdout."),
     fail_under: Optional[int] = typer.Option(
         None,
@@ -142,13 +147,72 @@ def scan(
         if not json_output:
             console.print(f"[green]Exported CycloneDX CBOM to[/green] [bold]{cbom}[/bold]")
 
+    if sarif is not None:
+        sarif_doc = generate_sarif(report, tool_version=__version__)
+        sarif.parent.mkdir(parents=True, exist_ok=True)
+        sarif.write_text(json.dumps(sarif_doc, indent=2), encoding="utf-8")
+        if not json_output:
+            console.print(f"[green]Exported SARIF 2.1.0 to[/green] [bold]{sarif}[/bold]")
+
     if json_output:
         typer.echo(json.dumps(report.to_dict(), indent=2))
     else:
         _render_report(report)
+        if badge:
+            badge_md = shield_badge_md(report.agility_score)
+            console.print(Panel(badge_md, title="README Shield Badge (Markdown)", border_style="green"))
 
     if fail_under is not None and report.agility_score < fail_under:
         raise typer.Exit(code=1)
+
+
+@app.command()
+def simulate(
+    path: Path = typer.Argument(..., help="Directory or file path to simulate against."),
+    break_algo: str = typer.Option(..., "--break", help="Algorithm to simulate breaking (e.g. ML-KEM, RSA-2048, MD5)."),
+) -> None:
+    """Simulate the blast radius if a specific algorithm breaks today."""
+    if not path.exists():
+        console.print(f"[bold red]Error:[/bold red] Path does not exist: {path}")
+        raise typer.Exit(code=2)
+
+    console.print(f"[bold cyan]Scanning[/bold cyan] {path} ...", end=" ")
+    scanner = CryptoScanner()
+    report = scanner.scan_path(path)
+    console.print("[bold green]done.[/bold green]")
+
+    result = simulate_break(report, break_algo)
+
+    risk_color = {
+        "CRITICAL": "bold white on red",
+        "HIGH": "bold black on yellow",
+        "MEDIUM": "bold white on dark_orange",
+        "NONE": "bold green",
+    }.get(result["risk_level"], "white")
+
+    summary = Text()
+    summary.append("Algorithm: ", style="bold white")
+    summary.append(f"{break_algo}\n", style="bold cyan")
+    summary.append("Risk Level: ", style="bold white")
+    summary.append(f" {result['risk_level']} ", style=risk_color)
+    summary.append(f"\n\n{result['summary']}\n", style="white")
+    summary.append(f"\nBlast Radius: ", style="bold white")
+    summary.append(f"{result['blast_radius_pct']}%", style="bold red" if result["blast_radius_pct"] > 0 else "green")
+    summary.append(f"  ({result['affected_file_count']}/{result['total_files']} files)\n", style="dim")
+    summary.append(f"Affected Findings: ", style="bold white")
+    summary.append(f"{result['affected_finding_count']}", style="bold yellow")
+    summary.append(f"  ({result['finding_impact_pct']}% of total findings)\n", style="dim")
+
+    console.print(Panel(summary, title=f"[bold red]Blast-Radius Simulation[/bold red]: {break_algo}", border_style="red", padding=(1, 2)))
+
+    if result["affected_lines"]:
+        table = Table(title="Exposed Locations", box=box.ROUNDED, header_style="bold red")
+        table.add_column("File", style="white", max_width=50)
+        table.add_column("Line", justify="right", style="yellow", width=6)
+        table.add_column("Primitive", style="bold red", max_width=40)
+        for entry in result["affected_lines"]:
+            table.add_row(entry["file"], str(entry["line"]), entry["primitive"])
+        console.print(table)
 
 
 @app.command()

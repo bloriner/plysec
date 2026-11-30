@@ -1,644 +1,753 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CryptoShift — Post-Quantum Crypto-Agility & Zero-Trust CBOM Scanner</title>
-  <meta name="description" content="Stop hardcoding math that breaks. Audit your repository's Crypto-Agility Score, detect un-hybridized ML-KEM risks, and export CycloneDX CBOMs in 10 seconds." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #05080f;
-      --bg-elev: #0b1120;
-      --bg-card: #0f172a;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-bright: rgba(34, 211, 238, 0.35);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --cyan: #22d3ee;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --sans: "Inter", system-ui, -apple-system, sans-serif;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CryptoShift — Post-Quantum Crypto-Agility Scanner</title>
+<meta name="description" content="Audit your repo's cryptographic posture in 10 seconds. Detect broken primitives, standalone PQC risk, and crypto-agility debt. CycloneDX CBOM + SARIF export." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--sans);
-      background:
-        radial-gradient(1200px 600px at 15% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
-        radial-gradient(900px 500px at 85% 5%, rgba(16, 185, 129, 0.08), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
+  :root {
+    --bg:          #090A0F;
+    --bg-card:     #0E1018;
+    --bg-input:    #12141E;
+    --border:      rgba(255,255,255,0.08);
+    --border-em:   rgba(255,255,255,0.16);
+    --text:        #E8EAF0;
+    --text-muted:  #6B7280;
+    --text-dim:    #9CA3AF;
+    --emerald:     #10b981;
+    --amber:       #f59e0b;
+    --crimson:     #dc2626;
+    --crimson-bg:  rgba(220,38,38,0.12);
+    --cyan:        #22d3ee;
+    --purple:      #a78bfa;
+    --mono:        'JetBrains Mono', monospace;
+    --sans:        'Inter', system-ui, sans-serif;
+  }
 
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  html { scroll-behavior: smooth; }
 
-    /* Nav */
-    header {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(5, 8, 15, 0.82);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 68px;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em;
-    }
-    .brand-badge {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: linear-gradient(135deg, var(--cyan), var(--emerald));
-      display: grid; place-items: center; color: #041018; font-family: var(--mono); font-weight: 800;
-    }
-    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 0.9rem; color: var(--muted); }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--cyan);
-      border: 1px solid var(--border-bright);
-      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
-      transition: all 0.15s ease;
-    }
-    .nav-cta:hover { background: rgba(34, 211, 238, 0.22); }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    /* Hero */
-    .hero { padding: 72px 0 48px; text-align: center; }
-    .alert-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24; font-size: 0.8rem; font-weight: 600; margin-bottom: 24px;
-    }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
-    }
-    h1 {
-      font-size: clamp(2.2rem, 5vw, 3.7rem);
-      font-weight: 800; line-height: 1.08; letter-spacing: -0.03em;
-      max-width: 900px; margin: 0 auto 20px;
-    }
-    .gradient-text {
-      background: linear-gradient(90deg, #e2e8f0 0%, #22d3ee 55%, #10b981 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero-sub {
-      color: var(--muted); font-size: 1.12rem; max-width: 720px; margin: 0 auto 32px;
-    }
-    .hero-actions {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
-    }
-    .cli-box {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 14px; font-family: var(--mono); font-size: 0.88rem;
-    }
-    .cli-box code { color: #a5f3fc; }
-    .btn-copy {
-      background: rgba(255, 255, 255, 0.06); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
-      font-size: 0.78rem; font-weight: 600; cursor: pointer;
-    }
-    .btn-copy:hover { border-color: var(--cyan); color: var(--cyan); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--cyan), #06b6d4);
-      color: #041018; font-weight: 700; padding: 12px 22px; border-radius: 10px;
-      border: none; cursor: pointer; font-size: 0.95rem;
-      box-shadow: 0 8px 28px rgba(34, 211, 238, 0.25);
-      transition: transform 0.12s ease;
-    }
-    .btn-primary:hover { transform: translateY(-1px); }
-    .btn-secondary {
-      background: transparent; color: var(--text); font-weight: 600;
-      padding: 11px 20px; border-radius: 10px; border: 1px solid var(--border);
-      cursor: pointer; font-size: 0.92rem;
-    }
-    .btn-secondary:hover { border-color: var(--cyan); }
+  /* ── Layout ── */
+  .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
 
-    /* Stats strip */
-    .trust-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-      margin: 40px auto 0; max-width: 880px;
-    }
-    .trust-card {
-      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; text-align: left;
-    }
-    .trust-card .k { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--cyan); }
-    .trust-card .v { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+  /* ── Nav ── */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    background: rgba(9,10,15,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  nav .inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .logo { font-family: var(--mono); font-weight: 600; font-size: 1.1rem; color: var(--emerald); letter-spacing: -0.5px; }
+  .logo span { color: var(--text-muted); }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color .15s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { background: var(--emerald); color: #000; padding: 7px 16px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: opacity .15s; }
+  .nav-cta:hover { opacity: 0.85; color: #000; }
 
-    /* Interactive Scanner */
-    .section { padding: 56px 0; }
-    .section-head { margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-    .section-head h2 { font-size: 1.85rem; letter-spacing: -0.02em; }
-    .section-head p { color: var(--muted); max-width: 600px; font-size: 0.95rem; }
+  /* ── Hero ── */
+  .hero { padding: 80px 0 60px; text-align: center; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border-em); border-radius: 100px;
+    padding: 5px 14px; font-size: 0.75rem; color: var(--text-dim);
+    font-family: var(--mono); margin-bottom: 28px;
+    background: rgba(255,255,255,0.03);
+  }
+  .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.15;
+    letter-spacing: -1.5px; color: #fff; max-width: 760px; margin: 0 auto 20px;
+  }
+  h1 em { font-style: normal; color: var(--emerald); }
+  .hero-sub { font-size: 1.05rem; color: var(--text-dim); max-width: 600px; margin: 0 auto 36px; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .btn-primary {
+    background: var(--emerald); color: #000; padding: 11px 24px;
+    border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+    border: none; text-decoration: none; display: inline-block; transition: opacity .15s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-ghost {
+    background: transparent; color: var(--text); padding: 11px 24px;
+    border-radius: 8px; font-weight: 500; font-size: 0.95rem; cursor: pointer;
+    border: 1px solid var(--border-em); text-decoration: none; display: inline-block; transition: border-color .15s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); }
+  .trust-badge { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .trust-badge svg { color: var(--emerald); flex-shrink: 0; }
 
-    .scanner-shell {
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px;
-      background: var(--bg-elev); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-    .pane {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .pane-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border);
-      background: rgba(5, 8, 15, 0.55);
-    }
-    .sample-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
-      background: transparent; color: var(--muted); border: 1px solid var(--border);
-      padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
-    }
-    .tab-btn.active {
-      background: rgba(34, 211, 238, 0.14); color: var(--cyan); border-color: var(--border-bright);
-    }
-    .filename-input {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 10px; font-family: var(--mono); font-size: 0.8rem; width: 155px;
-    }
-    textarea#codeInput {
-      width: 100%; min-height: 360px; flex: 1; resize: vertical;
-      background: #070c17; color: #cbd5e1; border: none; outline: none;
-      padding: 16px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55;
-    }
-    .pane-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 14px; border-top: 1px solid var(--border);
-      background: rgba(5, 8, 15, 0.55);
-    }
-    .hint { font-size: 0.78rem; color: var(--muted); }
+  /* ── Install ── */
+  .install-block {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px; display: flex; align-items: center;
+    gap: 12px; max-width: 540px; margin: 32px auto 0; font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+  .install-block code { flex: 1; color: var(--emerald); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy-btn {
+    background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+    color: var(--text-dim); padding: 5px 12px; border-radius: 5px;
+    font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: background .15s;
+    font-family: var(--sans);
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.12); }
 
-    /* Results Pane */
-    .results-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-height: 465px; overflow-y: auto; }
-    .score-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 16px; border-radius: 10px; background: rgba(5, 8, 15, 0.7);
-      border: 1px solid var(--border);
-    }
-    .score-num { font-family: var(--mono); font-size: 2.3rem; font-weight: 800; line-height: 1; }
-    .score-low { color: var(--red); }
-    .score-mid { color: var(--amber); }
-    .score-high { color: var(--emerald); }
-    .grade-chip {
-      font-family: var(--mono); font-weight: 800; font-size: 1rem;
-      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
-    }
-    .sev-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
-      padding: 4px 9px; border-radius: 6px;
-    }
-    .pill-crit { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .pill-high { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .pill-debt { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+  /* ── Scanner ── */
+  .scanner-section { padding: 60px 0; }
+  .section-label { font-size: 0.75rem; font-family: var(--mono); color: var(--emerald); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
 
-    .finding-card {
-      background: rgba(5, 8, 15, 0.65); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px;
-    }
-    .finding-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .finding-title { font-weight: 700; font-size: 0.88rem; }
-    .finding-meta { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; }
-    .finding-fix { font-size: 0.82rem; color: #86efac; }
+  .scanner-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .preset-tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .preset-tab {
+    padding: 12px 18px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted);
+    cursor: pointer; border: none; background: none; white-space: nowrap;
+    transition: color .15s; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .preset-tab.active { color: var(--emerald); border-bottom-color: var(--emerald); }
+  .preset-tab:hover:not(.active) { color: var(--text-dim); }
 
-    /* Vault Contrast */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-    .code-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
-    }
-    .code-card h3 { font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    pre {
-      background: #060a14; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; color: #cbd5e1;
-    }
+  .scanner-body { padding: 20px; }
+  .file-label { font-size: 0.75rem; color: var(--text-muted); font-family: var(--mono); margin-bottom: 6px; }
+  #code-input {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-family: var(--mono);
+    font-size: 0.82rem; padding: 14px; resize: vertical; min-height: 220px;
+    outline: none; transition: border-color .15s; line-height: 1.6;
+  }
+  #code-input:focus { border-color: var(--border-em); }
 
-    /* Pricing */
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .price-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .price-card.featured {
-      border-color: var(--border-bright);
-      background: linear-gradient(180deg, rgba(34, 211, 238, 0.08), var(--bg-card) 45%);
-    }
-    .price-tier { font-family: var(--mono); font-size: 0.8rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; }
-    .price-val { font-size: 2rem; font-weight: 800; margin: 10px 0 6px; }
-    .price-val span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
-    .price-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
-    .price-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; font-size: 0.86rem; }
-    .price-list li::before { content: "-> "; color: var(--emerald); font-family: var(--mono); }
+  .scanner-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-top: 14px; flex-wrap: wrap;
+  }
+  #filename-input {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text-dim); font-family: var(--mono);
+    font-size: 0.8rem; padding: 7px 12px; outline: none; width: 180px;
+  }
+  #run-btn {
+    background: var(--emerald); color: #000; border: none;
+    padding: 10px 24px; border-radius: 7px; font-weight: 600;
+    font-size: 0.9rem; cursor: pointer; transition: opacity .15s; display: flex; align-items: center; gap: 8px;
+  }
+  #run-btn:hover { opacity: 0.85; }
+  #run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .waitlist-bar {
-      margin-top: 28px; padding: 20px; border-radius: 14px;
-      background: var(--bg-elev); border: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
-    }
-    .waitlist-form { display: flex; gap: 10px; flex-wrap: wrap; }
-    .waitlist-form input {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 14px; min-width: 240px; font-size: 0.9rem;
-    }
+  /* ── Results ── */
+  #results { margin-top: 24px; display: none; }
 
-    footer {
-      border-top: 1px solid var(--border); padding: 28px 0;
-      color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 40px;
-    }
+  .score-card {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; display: flex;
+    align-items: center; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .score-ring {
+    width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 1.3rem; font-weight: 700;
+    border: 3px solid currentColor;
+  }
+  .score-details { flex: 1; min-width: 180px; }
+  .score-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
+  .score-title { font-size: 1.1rem; font-weight: 600; }
+  .score-meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
+  .severity-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 3px 10px; border-radius: 100px; font-size: 0.72rem;
+    font-weight: 600; font-family: var(--mono);
+  }
+  .pill-critical { background: rgba(220,38,38,0.2); color: #f87171; border: 1px solid rgba(220,38,38,0.3); }
+  .pill-high     { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .pill-debt     { background: rgba(34,211,238,0.12); color: #67e8f9; border: 1px solid rgba(34,211,238,0.2); }
 
-    @media (max-width: 920px) {
-      .scanner-shell, .grid-2, .pricing-grid, .trust-strip { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-    }
-  </style>
+  /* ── Blast Radius ── */
+  #blast-bar { margin-bottom: 20px; display: none; }
+  .blast-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .blast-label span { font-weight: 600; color: var(--crimson); }
+  .blast-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .blast-btn {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+    border: 1px solid var(--border-em); background: transparent; color: var(--text-dim);
+    cursor: pointer; transition: all .15s; font-family: var(--mono);
+  }
+  .blast-btn:hover { border-color: var(--crimson); color: var(--crimson); }
+  .blast-btn.active { background: var(--crimson-bg); border-color: var(--crimson); color: #f87171; }
+  .blast-result {
+    margin-top: 12px; padding: 10px 14px; border-radius: 7px;
+    background: var(--crimson-bg); border: 1px solid rgba(220,38,38,0.25);
+    font-size: 0.82rem; color: #fca5a5; display: none; font-family: var(--mono);
+  }
+
+  /* ── Findings ── */
+  .findings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  h3 { font-size: 1rem; font-weight: 600; }
+  .finding-card {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 10px;
+    transition: border-color .15s;
+  }
+  .finding-card.blast-exposed { border-color: var(--crimson); background: var(--crimson-bg); }
+  .finding-card.blast-exposed .fc-primitive { color: #f87171; }
+  .fc-top { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .fc-sev { padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; font-family: var(--mono); white-space: nowrap; flex-shrink: 0; }
+  .sev-critical { background: rgba(220,38,38,0.2); color: #f87171; }
+  .sev-high     { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .sev-agility  { background: rgba(34,211,238,0.12); color: #67e8f9; }
+  .fc-primitive { font-family: var(--mono); font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .fc-loc { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+  .fc-fix { font-size: 0.8rem; color: var(--text-dim); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+  /* ── Badge & CBOM ── */
+  .output-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .out-btn {
+    display: flex; align-items: center; gap: 7px; padding: 8px 16px;
+    border-radius: 7px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border-em); background: rgba(255,255,255,0.04);
+    color: var(--text-dim); transition: background .15s;
+  }
+  .out-btn:hover { background: rgba(255,255,255,0.09); }
+  .badge-block {
+    margin-top: 16px; display: none; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+  }
+  .badge-block label { font-size: 0.72rem; color: var(--text-muted); font-family: var(--mono); display: block; margin-bottom: 8px; }
+  .badge-row { display: flex; align-items: center; gap: 10px; }
+  #badge-md-code { flex: 1; font-family: var(--mono); font-size: 0.75rem; color: var(--emerald); background: none; border: none; outline: none; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── Pricing ── */
+  .pricing-section { padding: 80px 0; border-top: 1px solid var(--border); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 40px; }
+  .pricing-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 24px; position: relative; transition: border-color .2s;
+  }
+  .pricing-card:hover { border-color: var(--border-em); }
+  .pricing-card.featured { border-color: var(--emerald); }
+  .featured-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--emerald); color: #000; font-size: 0.65rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; white-space: nowrap; letter-spacing: 0.5px; }
+  .plan-name { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; font-family: var(--mono); }
+  .plan-price { font-size: 2rem; font-weight: 700; letter-spacing: -1px; margin-bottom: 6px; }
+  .plan-price span { font-size: 0.9rem; font-weight: 400; color: var(--text-muted); }
+  .plan-desc { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 20px; line-height: 1.6; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .plan-features li { font-size: 0.82rem; color: var(--text-dim); display: flex; align-items: flex-start; gap: 8px; }
+  .plan-features li::before { content: "✓"; color: var(--emerald); font-weight: 700; flex-shrink: 0; }
+  .plan-btn { margin-top: 24px; display: block; text-align: center; padding: 10px; border-radius: 7px; font-size: 0.85rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none; width: 100%; transition: opacity .15s; }
+  .plan-btn-free { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border-em); }
+  .plan-btn-free:hover { background: rgba(255,255,255,0.12); }
+  .plan-btn-paid { background: var(--emerald); color: #000; }
+  .plan-btn-paid:hover { opacity: 0.85; }
+  .plan-btn-ent { background: rgba(167,139,250,0.12); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+  .plan-btn-ent:hover { background: rgba(167,139,250,0.2); }
+
+  /* ── Footer ── */
+  footer { border-top: 1px solid var(--border); padding: 36px 0; text-align: center; }
+  footer p { font-size: 0.8rem; color: var(--text-muted); }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* ── Spinner ── */
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Empty/Error ── */
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; }
+  .alert-err { background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.25); color: #f87171; }
+  .alert-ok  { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    h1 { font-size: 1.9rem; letter-spacing: -1px; }
+    .hero { padding: 48px 0 40px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .nav-links { gap: 14px; }
+    .score-card { gap: 14px; }
+    #filename-input { width: 140px; }
+    .scanner-footer { flex-direction: column; align-items: stretch; }
+    #run-btn { justify-content: center; }
+    .preset-tabs { gap: 0; }
+    .preset-tab { font-size: 0.72rem; padding: 10px 12px; }
+  }
+</style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">
-        <span class="brand-badge">CS</span>
-        <span>CryptoShift</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#scanner">Live Audit</a>
-        <a href="#vault">Matryoshka Vault</a>
-        <a href="#pricing">Pricing</a>
-      </nav>
-      <a href="#scanner" class="nav-cta">Run 10s Audit</a>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="container inner">
+    <div class="logo">crypto<span>shift</span></div>
+    <div class="nav-links">
+      <a href="#scanner">Live Scanner</a>
+      <a href="#pricing">Pricing</a>
+      <a href="https://github.com/bloriner/cryptoshift" target="_blank" rel="noopener">GitHub</a>
+      <a href="#pricing" class="nav-cta">Get Started</a>
     </div>
-  </header>
+  </div>
+</nav>
 
-  <main>
-    <section class="hero container">
-      <div class="alert-pill">
-        <span class="pulse-dot"></span>
-        CIRG Nov 2026 Advisory: Standalone ML-KEM/Kyber without X25519 Hybrid Is a Single-Point-of-Failure
-      </div>
-      <h1>
-        Stop Hardcoding Math That Breaks.<br />
-        <span class="gradient-text">Audit Your Crypto-Agility in 10 Seconds.</span>
-      </h1>
-      <p class="hero-sub">
-        Zero-Trust local CBOM &amp; Post-Quantum exposure scanner plus a policy-driven Matryoshka AEAD SDK.
-        Detect MD5, 3DES, hardcoded RSA-2048, un-hybridized ML-KEM calls, and scattered crypto debt before attackers do.
-      </p>
-      <div class="hero-actions">
-        <div class="cli-box">
-          <code>pip install cryptoshift &amp;&amp; cryptoshift scan .</code>
-          <button class="btn-copy" id="copyCliBtn" type="button">Copy CLI</button>
-        </div>
-        <a href="#scanner" class="btn-primary">Try Live Browser Scanner</a>
-      </div>
-
-      <div class="trust-strip">
-        <div class="trust-card">
-          <div class="k">0-100 Score</div>
-          <div class="v">AST + multi-language scanner for Python, TS/JS, Go, Java, Rust &amp; YAML</div>
-        </div>
-        <div class="trust-card">
-          <div class="k">CycloneDX 1.6</div>
-          <div class="v">Instant Cryptographic Bill of Materials (CBOM) JSON export for compliance</div>
-        </div>
-        <div class="trust-card">
-          <div class="k">Matryoshka AEAD</div>
-          <div class="v">Braided AES-256-GCM + ChaCha20-Poly1305 swapped via cryptoshift.yaml</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="scanner" class="section container">
-      <div class="section-head">
-        <div>
-          <h2>Interactive Live Crypto-Agility Sandbox</h2>
-          <p>Test a pre-loaded vulnerable microservice or paste any non-sensitive snippet to inspect your score, remediation cost, and downloadable CBOM.</p>
-        </div>
-      </div>
-
-      <div class="scanner-shell">
-        <div class="pane">
-          <div class="pane-bar">
-            <div class="sample-tabs">
-              <button class="tab-btn active" data-sample="python" type="button">Python + ML-KEM</button>
-              <button class="tab-btn" data-sample="typescript" type="button">TypeScript Auth</button>
-              <button class="tab-btn" data-sample="yaml" type="button">Config YAML</button>
-            </div>
-            <input class="filename-input" id="filenameInput" value="auth_service.py" aria-label="Filename" />
-          </div>
-          <textarea id="codeInput" spellcheck="false" aria-label="Code snippet to audit"></textarea>
-          <div class="pane-footer">
-            <span class="hint">Executed via stateless <code>POST /api/scan</code></span>
-            <button class="btn-primary" id="runAuditBtn" type="button">Run Live Audit</button>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane-bar">
-            <strong style="font-size:0.88rem;">Audit Results &amp; CBOM</strong>
-            <button class="btn-secondary" id="downloadCbomBtn" type="button" style="padding:5px 10px; font-size:0.78rem;" disabled>
-              Download CBOM JSON
-            </button>
-          </div>
-          <div class="results-body" id="resultsBody">
-            <div style="color:var(--muted); font-size:0.9rem; padding:24px 8px; text-align:center;">
-              Running initial audit...
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="vault" class="section container">
-      <div class="section-head">
-        <div>
-          <h2>Write <code style="color:var(--cyan)">Vault.protect()</code> Once. Rotate Algorithms Forever.</h2>
-          <p>Zero custom cryptographic math. CryptoShift braids vetted <code>pyca/cryptography</code> AEAD ciphers using independent <code>HKDF-SHA256</code> subkeys and authenticated envelope headers.</p>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="code-card">
-          <h3><span class="pill pill-debt">1. POLICY</span> cryptoshift.yaml</h3>
-          <pre>version: 1
-active_key_version: "v2"
-layers:
-  - "aes-256-gcm"
-  - "chacha20-poly1305"
-keys:
-  v1: "env:CRYPTOSHIFT_MASTER_KEY_V1"
-  v2: "env:CRYPTOSHIFT_MASTER_KEY_V2"</pre>
-        </div>
-        <div class="code-card">
-          <h3><span class="pill pill-high" style="color:#6ee7b7; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.14)">2. SDK</span> Application Code</h3>
-          <pre>from cryptoshift import Vault
-
-vault = Vault.from_yaml("cryptoshift.yaml")
-token = vault.protect(b"customer-pii-payload")
-
-# Automatically peels v1/v2 keys &amp; cipher order:
-plaintext = vault.unprotect(token)</pre>
-        </div>
-      </div>
-    </section>
-
-    <section id="pricing" class="section container">
-      <div class="section-head">
-        <div>
-          <h2>Built for Zero-Trust Teams &amp; Regulated Pipelines</h2>
-          <p>Start locally with the open-source CLI, or automate continuous Post-Quantum readiness across every pull request.</p>
-        </div>
-      </div>
-
-      <div class="pricing-grid">
-        <div class="price-card">
-          <div>
-            <div class="price-tier">Open Source CLI</div>
-            <div class="price-val">$0 <span>/ forever</span></div>
-            <p class="price-desc">Local-first zero-trust repository auditing &amp; Matryoshka Vault SDK.</p>
-            <ul class="price-list">
-              <li><code>pip install cryptoshift</code></li>
-              <li>Python AST + TS/Go/Java/Rust rules</li>
-              <li>CycloneDX 1.6 CBOM JSON export</li>
-              <li><code>cryptoshift.Vault</code> policy SDK</li>
-            </ul>
-          </div>
-          <a href="#scanner" class="btn-secondary" style="text-align:center;">Install &amp; Audit Now</a>
-        </div>
-
-        <div class="price-card featured">
-          <div>
-            <div class="price-tier">Team CI/CD Monitor</div>
-            <div class="price-val">$99 <span>/ month</span></div>
-            <p class="price-desc">Continuous CIRG/NIST vulnerability monitoring with automated PR fixes.</p>
-            <ul class="price-list">
-              <li>Weekly CIRG &amp; NIST break alerts</li>
-              <li>Automated GitHub PR refactoring</li>
-              <li>CI gate enforcement (<code>--fail-under</code>)</li>
-              <li>Multi-repo Agility Score history</li>
-            </ul>
-          </div>
-          <a href="#waitlist" class="btn-primary" style="text-align:center;">Join Team Waitlist</a>
-        </div>
-
-        <div class="price-card">
-          <div>
-            <div class="price-tier">Enterprise Control Plane</div>
-            <div class="price-val">Custom</div>
-            <p class="price-desc">Organization-wide CBOM ledger, KMS/HSM bridging, and audit attestations.</p>
-            <ul class="price-list">
-              <li>AWS KMS / GCP KMS / HashiCorp Vault</li>
-              <li>Org-wide CycloneDX CBOM registry</li>
-              <li>SOC2 / PCI-DSS 4.0 / CNSA 2.0 reports</li>
-              <li>Dedicated security architecture support</li>
-            </ul>
-          </div>
-          <a href="#waitlist" class="btn-secondary" style="text-align:center;">Request Architecture Call</a>
-        </div>
-      </div>
-
-      <div class="waitlist-bar" id="waitlist">
-        <div>
-          <strong>Get Weekly CIRG/NIST PQC Break Alerts + Automated PR Refactoring</strong>
-          <div style="font-size:0.86rem; color:var(--muted);">Early access for Team CI/CD Monitor ($99/mo).</div>
-        </div>
-        <form class="waitlist-form" id="waitlistForm">
-          <input type="email" id="waitlistEmail" placeholder="you@company.com" required />
-          <button type="submit" class="btn-primary">Request Early Access</button>
-        </form>
-        <div id="waitlistMsg" style="font-size:0.85rem; color:var(--emerald); display:none;"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      CryptoShift Security &mdash; Zero-Trust CBOM &amp; Post-Quantum Crypto-Agility Platform. Built with FastAPI + pyca/cryptography.
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge"><span class="dot"></span>Post-Quantum Ready · NIST FIPS 203/204/205 Aware</div>
+    <h1>Stop Hardcoding Crypto<br/>That <em>Breaks</em>.</h1>
+    <p class="hero-sub">Audit your repo's cryptographic posture in 10 seconds. Detect broken primitives, standalone PQC risk, and agility debt — with a live Crypto-Agility Score (0–100), CycloneDX CBOM, and SARIF export.</p>
+    <div class="hero-actions">
+      <a href="#scanner" class="btn-primary">Run Live Audit</a>
+      <a href="https://github.com/bloriner/cryptoshift" class="btn-ghost" target="_blank" rel="noopener">View on GitHub →</a>
     </div>
-  </footer>
+    <p class="trust-badge">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      100% Stateless Scan — Code is analyzed in memory and never stored.
+    </p>
+    <div class="install-block">
+      <code id="install-cmd">pip install git+https://github.com/bloriner/cryptoshift.git</code>
+      <button class="copy-btn" onclick="copyInstall(this)">Copy</button>
+    </div>
+  </div>
+</section>
 
-  <script>
-    const LOCAL_FALLBACK_SAMPLES = {
-      python: {
-        filename: "auth_service.py",
-        code: `import hashlib\nimport oqs\nfrom cryptography.hazmat.primitives.asymmetric import rsa\n\nJWT_SECRET = "demo-hardcoded-jwt-secret-994812"\n\ndef hash_session(session_id: str) -> str:\n    return hashlib.md5(session_id.encode()).hexdigest()\n\ndef create_signing_key():\n    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n\ndef establish_pqc_channel(peer_pk: bytes):\n    # CIRG Nov 2026 Risk: Un-hybridized ML-KEM-768 without X25519 fallback\n    kem = oqs.KeyEncapsulation("ML-KEM-768")\n    return kem.encap_secret(peer_pk)\n`
-      },
-      typescript: {
-        filename: "token_gateway.ts",
-        code: `import crypto from "node:crypto";\nimport { ml_kem768 } from "@noble/post-quantum/ml-kem";\n\nconst AES_KEY = "hardcoded-ts-aes-key-demo-only-0123";\n\nexport function hashToken(token: string): string {\n  return crypto.createHash("md5").update(token).digest("hex");\n}\n\nexport function legacyCipher(key: Buffer, iv: Buffer) {\n  return crypto.createCipheriv("des-ede3-cbc", key, iv);\n}\n\nexport function pqcSession(pk: Uint8Array) {\n  return ml_kem768.encapsulate(pk);\n}\n`
-      },
-      yaml: {
-        filename: "config.yaml",
-        code: `service: checkout-api\ntls_min_version: TLSv1.0\nkey_exchange: ML-KEM-768\nJWT_SIGNING_SECRET: "demo-yaml-secret-do-not-deploy-1234"\n`
-      }
-    };
+<!-- ── SCANNER ── -->
+<section class="scanner-section" id="scanner">
+  <div class="container">
+    <div class="section-label">Live Interactive Demo</div>
+    <h2>Instant Crypto-Agility Audit</h2>
+    <p class="section-sub">Select a preset or paste your own non-sensitive code/config snippet and hit <strong>Run Live Audit</strong>.</p>
 
-    let samples = LOCAL_FALLBACK_SAMPLES;
-    let lastCbom = null;
-
-    const codeInput = document.getElementById("codeInput");
-    const filenameInput = document.getElementById("filenameInput");
-    const resultsBody = document.getElementById("resultsBody");
-    const runAuditBtn = document.getElementById("runAuditBtn");
-    const downloadCbomBtn = document.getElementById("downloadCbomBtn");
-    const copyCliBtn = document.getElementById("copyCliBtn");
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function sevBadgeClass(sev) {
-      if (sev === "CRITICAL") return "pill pill-crit";
-      if (sev === "HIGH") return "pill pill-high";
-      return "pill pill-debt";
-    }
-
-    function scoreColorClass(score) {
-      if (score >= 85) return "score-high";
-      if (score >= 55) return "score-mid";
-      return "score-low";
-    }
-
-    function renderResult(data) {
-      lastCbom = data.cbom;
-      downloadCbomBtn.disabled = !lastCbom;
-
-      const counts = data.counts_by_severity || {};
-      const crit = counts.CRITICAL || 0;
-      const high = counts.HIGH || 0;
-      const debt = counts.AGILITY_DEBT || 0;
-
-      const findingsHtml = (data.findings || []).length
-        ? data.findings.map(f => `
-          <div class="finding-card">
-            <div class="finding-top">
-              <span class="finding-title">${escapeHtml(f.title)}</span>
-              <span class="${sevBadgeClass(f.severity)}">${escapeHtml(f.severity)}</span>
-            </div>
-            <div class="finding-meta">${escapeHtml(f.file_path)}:${f.line} &bull; ${escapeHtml(f.primitive)} &bull; ${escapeHtml(f.reference)}</div>
-            <div class="finding-fix">Fix: ${escapeHtml(f.remediation)}</div>
-          </div>
-        `).join("")
-        : `<div class="finding-card" style="color:var(--emerald);">Zero cryptographic issues detected. Crypto-agility verified.</div>`;
-
-      resultsBody.innerHTML = `
-        <div class="score-banner">
-          <div>
-            <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Crypto-Agility Score</div>
-            <div class="score-num ${scoreColorClass(data.score)}">${data.score}<span style="font-size:1rem; color:var(--muted)">/100</span></div>
-            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
-              Est. Remediation: <strong>${data.estimated_remediation_hours} hrs</strong> (~$${Number(data.estimated_remediation_cost_usd).toLocaleString()})
-            </div>
-          </div>
-          <div class="grade-chip">GRADE ${escapeHtml(data.grade)}</div>
+    <div class="scanner-card">
+      <div class="preset-tabs">
+        <button class="preset-tab active" onclick="loadPreset('pqc_exposure', this)">🔴 Post-Quantum ML-KEM Exposure</button>
+        <button class="preset-tab" onclick="loadPreset('legacy_banking', this)">🟡 Legacy Banking RSA/MD5</button>
+        <button class="preset-tab" onclick="loadPreset('clean_vault', this)">🟢 Clean Agile Vault Code</button>
+      </div>
+      <div class="scanner-body">
+        <div class="file-label" id="file-label-display">auth_service.py</div>
+        <textarea id="code-input" spellcheck="false" placeholder="Paste code or config snippet here…"></textarea>
+        <div class="scanner-footer">
+          <input type="text" id="filename-input" value="auth_service.py" placeholder="filename.py" />
+          <button id="run-btn" onclick="runScan()">
+            <span id="btn-text">▶ Run Live Audit</span>
+          </button>
         </div>
-        <div class="sev-pills">
-          <span class="pill pill-crit">CRITICAL: ${crit}</span>
-          <span class="pill pill-high">HIGH: ${high}</span>
-          <span class="pill pill-debt">AGILITY_DEBT: ${debt}</span>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results">
+      <div id="score-card-wrap"></div>
+
+      <!-- Blast-radius toggle bar -->
+      <div id="blast-bar">
+        <div class="blast-label">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Simulate Algorithm Break — Blast Radius:
+          <span id="blast-pct">—</span>
         </div>
-        ${findingsHtml}
-      `;
+        <div class="blast-btns">
+          <button class="blast-btn" onclick="simulateBreak('ML-KEM', this)">ML-KEM</button>
+          <button class="blast-btn" onclick="simulateBreak('RSA-2048', this)">RSA-2048</button>
+          <button class="blast-btn" onclick="simulateBreak('MD5/SHA-1', this)">MD5 / SHA-1</button>
+        </div>
+        <div id="blast-result" class="blast-result"></div>
+      </div>
+
+      <!-- Findings -->
+      <div class="findings-header">
+        <h3>Findings</h3>
+      </div>
+      <div id="findings-list"></div>
+
+      <!-- Output actions -->
+      <div class="output-actions">
+        <button class="out-btn" onclick="downloadCBOM()">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download CycloneDX CBOM (.json)
+        </button>
+        <button class="out-btn" onclick="toggleBadge()">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+          Copy README Badge
+        </button>
+      </div>
+
+      <!-- Badge block -->
+      <div id="badge-block" class="badge-block">
+        <label>MARKDOWN — paste in your README.md</label>
+        <div class="badge-row">
+          <input type="text" id="badge-md-code" readonly />
+          <button class="copy-btn" onclick="copyBadge(this)">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section class="pricing-section" id="pricing">
+  <div class="container">
+    <div class="section-label">Pricing</div>
+    <h2>Secure your crypto stack — at any scale</h2>
+    <p class="section-sub">Start free. Upgrade when you need automated alerts, CI gates, and enterprise governance.</p>
+
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="pricing-card">
+        <div class="plan-name">Open Source</div>
+        <div class="plan-price">$0 <span>/ forever</span></div>
+        <div class="plan-desc">Full power of the CLI scanner, Matryoshka AEAD Vault SDK, and CycloneDX CBOM export.</div>
+        <ul class="plan-features">
+          <li>Local repo scanner (Python AST + multi-language)</li>
+          <li>Crypto-Agility Score (0–100)</li>
+          <li>CycloneDX CBOM JSON export</li>
+          <li>SARIF export for GitHub Code Scanning</li>
+          <li>Blast-Radius Simulator CLI</li>
+          <li>Matryoshka AEAD Vault SDK</li>
+          <li>Apache 2.0 License</li>
+        </ul>
+        <a href="https://github.com/bloriner/cryptoshift" class="plan-btn plan-btn-free" target="_blank" rel="noopener">Install Free CLI</a>
+      </div>
+
+      <!-- Team -->
+      <div class="pricing-card featured">
+        <div class="featured-badge">MOST POPULAR</div>
+        <div class="plan-name">Team CI/CD Monitor</div>
+        <div class="plan-price">$99 <span>/ month</span></div>
+        <div class="plan-desc">Automated break alerts, GitHub PR refactoring, and weekly NIST FIPS compliance reports for your whole org.</div>
+        <ul class="plan-features">
+          <li>Everything in Open Source</li>
+          <li>Weekly CIRG / NIST algorithm-break alerts</li>
+          <li>GitHub Actions CI gate with PR annotations</li>
+          <li>Automated refactoring PRs (crypto imports → Vault)</li>
+          <li>Slack / email digest of new findings</li>
+          <li>Multi-repo dashboard</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="plan-btn plan-btn-paid" onclick="joinWaitlist('team')">Join Waitlist →</button>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="pricing-card">
+        <div class="plan-name">Enterprise Control Plane</div>
+        <div class="plan-price">Custom</div>
+        <div class="plan-desc">Policy governance, air-gapped deployment, SOC 2 audit trails, and dedicated SLA for critical infrastructure.</div>
+        <ul class="plan-features">
+          <li>Everything in Team</li>
+          <li>Air-gapped / on-prem deployment option</li>
+          <li>Org-wide policy enforcement engine</li>
+          <li>SSO (SAML 2.0 / OIDC)</li>
+          <li>SOC 2 Type II audit trail export</li>
+          <li>Custom algorithm rule authoring</li>
+          <li>Dedicated support & SLA</li>
+        </ul>
+        <button class="plan-btn plan-btn-ent" onclick="joinWaitlist('enterprise')">Contact Sales →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <p>
+      <strong style="color:var(--emerald)">CryptoShift</strong> — Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner &nbsp;·&nbsp;
+      <a href="https://github.com/bloriner/cryptoshift" target="_blank" rel="noopener">GitHub</a> &nbsp;·&nbsp;
+      <a href="https://github.com/bloriner/cryptoshift/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0</a>
+    </p>
+    <p style="margin-top:8px">Built with <a href="https://cryptography.io" target="_blank" rel="noopener">pyca/cryptography</a> · NIST FIPS 203/204/205 aware · November 2026 CIRG PQC advisories</p>
+  </div>
+</footer>
+
+<script>
+  /* ── State ── */
+  let lastScanData = null;
+  let activeBlastAlgo = null;
+
+  const PRESETS = {
+    pqc_exposure: {
+      filename: 'auth_service.py',
+      code: `import hashlib
+import oqs
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+JWT_SECRET = "demo-hardcoded-jwt-secret-994812"
+
+def hash_session(session_id: str) -> str:
+    return hashlib.md5(session_id.encode()).hexdigest()
+
+def create_signing_key():
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+def establish_pqc_channel(peer_pk: bytes):
+    # CIRG Nov 2026 Risk: Un-hybridized ML-KEM-768 without X25519 fallback
+    kem = oqs.KeyEncapsulation("ML-KEM-768")
+    return kem.encap_secret(peer_pk)`
+    },
+    legacy_banking: {
+      filename: 'token_gateway.ts',
+      code: `import crypto from "node:crypto";
+import { ml_kem768 } from "@noble/post-quantum/ml-kem";
+
+const AES_KEY = "hardcoded-ts-aes-key-demo-only-0123";
+
+export function hashToken(token: string): string {
+  return crypto.createHash("md5").update(token).digest("hex");
+}
+
+export function legacyCipher(key: Buffer, iv: Buffer) {
+  return crypto.createCipheriv("des-ede3-cbc", key, iv);
+}
+
+export function pqcSession(pk: Uint8Array) {
+  return ml_kem768.encapsulate(pk);
+}`
+    },
+    clean_vault: {
+      filename: 'payments.py',
+      code: `from cryptoshift import Vault
+
+# All crypto isolated behind policy-driven Vault abstraction
+vault = Vault(policy_path="cryptoshift.yaml")
+
+def encrypt_card(card_number: str) -> str:
+    token = vault.protect(card_number.encode())
+    return token
+
+def decrypt_card(token: str) -> str:
+    return vault.unprotect(token).decode()`
     }
+  };
 
-    async function runAudit() {
-      const code = codeInput.value.trim();
-      const filename = filenameInput.value.trim() || "snippet.py";
-      if (!code) return;
+  /* ── Init: load first preset ── */
+  window.addEventListener('DOMContentLoaded', () => { loadPreset('pqc_exposure', document.querySelector('.preset-tab')); });
 
-      runAuditBtn.disabled = true;
-      runAuditBtn.textContent = "Auditing...";
-      try {
-        const res = await fetch("/api/scan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code, filename })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        renderResult(data);
-      } catch (err) {
-        resultsBody.innerHTML = `<div class="finding-card" style="color:#fca5a5;">Audit request failed: ${escapeHtml(err.message)}</div>`;
-      } finally {
-        runAuditBtn.disabled = false;
-        runAuditBtn.textContent = "Run Live Audit";
-      }
-    }
+  function loadPreset(key, tabEl) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    document.getElementById('code-input').value = preset.code;
+    document.getElementById('filename-input').value = preset.filename;
+    document.getElementById('file-label-display').textContent = preset.filename;
+    document.querySelectorAll('.preset-tab').forEach(t => t.classList.remove('active'));
+    if (tabEl) tabEl.classList.add('active');
+    clearResults();
+  }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const key = btn.dataset.sample;
-        if (samples[key]) {
-          filenameInput.value = samples[key].filename;
-          codeInput.value = samples[key].code;
-          runAudit();
-        }
+  function clearResults() {
+    lastScanData = null;
+    activeBlastAlgo = null;
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('blast-bar').style.display = 'none';
+    document.getElementById('blast-result').style.display = 'none';
+    document.getElementById('badge-block').style.display = 'none';
+    document.getElementById('score-card-wrap').innerHTML = '';
+    document.getElementById('findings-list').innerHTML = '';
+    document.querySelectorAll('.blast-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  /* ── Run scan ── */
+  async function runScan() {
+    const code = document.getElementById('code-input').value.trim();
+    const filename = document.getElementById('filename-input').value.trim() || 'snippet.py';
+    if (!code) { showError('Please enter some code or config to scan.'); return; }
+
+    const btn = document.getElementById('run-btn');
+    const btnText = document.getElementById('btn-text');
+    btn.disabled = true;
+    btnText.innerHTML = '<div class="spinner"></div> Scanning…';
+    clearResults();
+
+    try {
+      const resp = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, filename })
       });
-    });
 
-    runAuditBtn.addEventListener("click", runAudit);
-
-    downloadCbomBtn.addEventListener("click", () => {
-      if (!lastCbom) return;
-      const blob = new Blob([JSON.stringify(lastCbom, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "cryptoshift-cbom.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    copyCliBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText("pip install cryptoshift && cryptoshift scan .");
-        copyCliBtn.textContent = "Copied!";
-        setTimeout(() => { copyCliBtn.textContent = "Copy CLI"; }, 1800);
-      } catch {
-        copyCliBtn.textContent = "Copy failed";
+      if (resp.status === 429) {
+        showError('Rate limit reached (15 req/min). Please wait a minute and try again.');
+        return;
       }
-    });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        showError(err.detail || err.error || `API error ${resp.status}`);
+        return;
+      }
 
-    document.getElementById("waitlistForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("waitlistEmail").value.trim();
-      const msg = document.getElementById("waitlistMsg");
-      msg.style.display = "block";
-      msg.textContent = `Confirmed: ${email} added to the Team CI/CD Monitor early-access list.`;
-      e.target.reset();
-    });
+      lastScanData = await resp.json();
+      renderResults(lastScanData);
+    } catch (e) {
+      showError('Network error — is the API reachable?');
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = '▶ Run Live Audit';
+    }
+  }
 
-    async function boot() {
-      try {
-        const res = await fetch("/api/samples");
-        if (res.ok) samples = await res.json();
-      } catch {}
-      filenameInput.value = samples.python.filename;
-      codeInput.value = samples.python.code;
-      runAudit();
+  function showError(msg) {
+    const results = document.getElementById('results');
+    results.style.display = 'block';
+    document.getElementById('score-card-wrap').innerHTML = `<div class="alert alert-err">${escHtml(msg)}</div>`;
+  }
+
+  function renderResults(data) {
+    const results = document.getElementById('results');
+    results.style.display = 'block';
+
+    /* Score card */
+    const score = data.score;
+    const color = score >= 85 ? 'var(--emerald)' : score >= 60 ? 'var(--amber)' : 'var(--crimson)';
+    const crit = data.counts_by_severity['CRITICAL'] || 0;
+    const high = data.counts_by_severity['HIGH'] || 0;
+    const debt = data.counts_by_severity['AGILITY_DEBT'] || 0;
+
+    document.getElementById('score-card-wrap').innerHTML = `
+      <div class="score-card">
+        <div class="score-ring" style="color:${color}">${score}</div>
+        <div class="score-details">
+          <div class="score-label">CRYPTO-AGILITY SCORE / 100</div>
+          <div class="score-title" style="color:${color}">Grade ${data.grade} — ${scoreLabel(score)}</div>
+          <div class="score-meta">${data.scanned_files} file(s) scanned · ${data.estimated_remediation_hours}h remediation est. (~$${data.estimated_remediation_cost_usd.toLocaleString()})</div>
+        </div>
+        <div class="severity-pills">
+          <span class="pill pill-critical">CRITICAL ${crit}</span>
+          <span class="pill pill-high">HIGH ${high}</span>
+          <span class="pill pill-debt">DEBT ${debt}</span>
+        </div>
+      </div>`;
+
+    /* Blast-radius bar */
+    if (data.findings && data.findings.length > 0) {
+      document.getElementById('blast-bar').style.display = 'block';
     }
 
-    boot();
-  </script>
+    /* Badge */
+    if (data.badge_md) {
+      document.getElementById('badge-md-code').value = data.badge_md;
+    }
+
+    /* Findings */
+    renderFindings(data.findings || []);
+
+    /* Scroll to results */
+    results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderFindings(findings, exposedPrimitives) {
+    const list = document.getElementById('findings-list');
+    if (!findings.length) {
+      list.innerHTML = '<div class="alert alert-ok">Zero cryptographic exposures detected. Score: 100/100 🎉</div>';
+      return;
+    }
+
+    list.innerHTML = findings.map(f => {
+      const sevClass = f.severity === 'CRITICAL' ? 'sev-critical' : f.severity === 'HIGH' ? 'sev-high' : 'sev-agility';
+      const primUpper = (f.primitive || '').toUpperCase();
+      const isExposed = exposedPrimitives && exposedPrimitives.some(p => primUpper.includes(p));
+      return `<div class="finding-card${isExposed ? ' blast-exposed' : ''}" data-primitive="${escHtml(primUpper)}">
+        <div class="fc-top">
+          <span class="fc-sev ${sevClass}">${escHtml(f.severity)}</span>
+          <span class="fc-primitive">${escHtml(f.primitive)}</span>
+        </div>
+        <div class="fc-loc">${escHtml(f.file_path)}:${f.line} · ${escHtml(f.rule_id)}</div>
+        <div class="fc-fix">Fix: ${escHtml(f.remediation)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ── Blast-radius toggle ── */
+  async function simulateBreak(algo, btn) {
+    if (!lastScanData) return;
+
+    document.querySelectorAll('.blast-btn').forEach(b => b.classList.remove('active'));
+    if (activeBlastAlgo === algo) {
+      activeBlastAlgo = null;
+      document.getElementById('blast-pct').textContent = '—';
+      document.getElementById('blast-result').style.display = 'none';
+      renderFindings(lastScanData.findings);
+      return;
+    }
+    activeBlastAlgo = algo;
+    btn.classList.add('active');
+
+    const code = document.getElementById('code-input').value;
+    const filename = document.getElementById('filename-input').value || 'snippet.py';
+
+    try {
+      const resp = await fetch('/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, filename, break_algo: algo })
+      });
+      if (!resp.ok) return;
+      const sim = await resp.json();
+
+      document.getElementById('blast-pct').textContent = sim.blast_radius_pct + '%';
+      const br = document.getElementById('blast-result');
+      br.style.display = 'block';
+      br.textContent = sim.summary;
+
+      /* Highlight exposed findings */
+      const pats = sim.matched_patterns || [algo.toUpperCase()];
+      renderFindings(lastScanData.findings, pats);
+    } catch {}
+  }
+
+  /* ── Badge & CBOM ── */
+  function toggleBadge() {
+    const block = document.getElementById('badge-block');
+    block.style.display = block.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function copyBadge(btn) {
+    const val = document.getElementById('badge-md-code').value;
+    navigator.clipboard.writeText(val).then(() => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); });
+  }
+
+  function downloadCBOM() {
+    if (!lastScanData || !lastScanData.cbom) return;
+    const blob = new Blob([JSON.stringify(lastScanData.cbom, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cryptoshift-cbom.json';
+    a.click();
+  }
+
+  function copyInstall(btn) {
+    const cmd = document.getElementById('install-cmd').textContent;
+    navigator.clipboard.writeText(cmd).then(() => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); });
+  }
+
+  function joinWaitlist(tier) {
+    alert(`Thanks for your interest in the ${tier === 'enterprise' ? 'Enterprise' : 'Team'} plan! Email us at hello@cryptoshift.dev with subject "${tier === 'enterprise' ? 'Enterprise' : 'Team'} Plan Inquiry".`);
+  }
+
+  /* ── Helpers ── */
+  function scoreLabel(s) { return s >= 85 ? 'Crypto-Agile' : s >= 60 ? 'Needs Hardening' : 'Critical Risk'; }
+
+  function escHtml(str) {
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
 </body>
 </html>
