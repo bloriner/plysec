@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoShift — Post-Quantum Crypto-Agility & Zero-Trust CBOM Scanner</title>
+  <meta name="description" content="Stop hardcoding math that breaks. Audit your repository's Crypto-Agility Score, detect un-hybridized ML-KEM risks, and export CycloneDX CBOMs in 10 seconds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05080f;
+      --bg-elev: #0b1120;
+      --bg-card: #0f172a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-bright: rgba(34, 211, 238, 0.35);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
+        radial-gradient(900px 500px at 85% 5%, rgba(16, 185, 129, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 15, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      display: grid; place-items: center; color: #041018; font-family: var(--mono); font-weight: 800;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 0.9rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+      border: 1px solid var(--border-bright);
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .nav-cta:hover { background: rgba(34, 211, 238, 0.22); }
+
+    /* Hero */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .alert-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24; font-size: 0.8rem; font-weight: 600; margin-bottom: 24px;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      font-weight: 800; line-height: 1.08; letter-spacing: -0.03em;
+      max-width: 900px; margin: 0 auto 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #e2e8f0 0%, #22d3ee 55%, #10b981 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--muted); font-size: 1.12rem; max-width: 720px; margin: 0 auto 32px;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
+    }
+    .cli-box {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; font-family: var(--mono); font-size: 0.88rem;
+    }
+    .cli-box code { color: #a5f3fc; }
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.06); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-copy:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      color: #041018; font-weight: 700; padding: 12px 22px; border-radius: 10px;
+      border: none; cursor: pointer; font-size: 0.95rem;
+      box-shadow: 0 8px 28px rgba(34, 211, 238, 0.25);
+      transition: transform 0.12s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary {
+      background: transparent; color: var(--text); font-weight: 600;
+      padding: 11px 20px; border-radius: 10px; border: 1px solid var(--border);
+      cursor: pointer; font-size: 0.92rem;
+    }
+    .btn-secondary:hover { border-color: var(--cyan); }
+
+    /* Stats strip */
+    .trust-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin: 40px auto 0; max-width: 880px;
+    }
+    .trust-card {
+      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; text-align: left;
+    }
+    .trust-card .k { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--cyan); }
+    .trust-card .v { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    /* Interactive Scanner */
+    .section { padding: 56px 0; }
+    .section-head { margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .section-head h2 { font-size: 1.85rem; letter-spacing: -0.02em; }
+    .section-head p { color: var(--muted); max-width: 600px; font-size: 0.95rem; }
+
+    .scanner-shell {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .pane {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .pane-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border);
+      background: rgba(5, 8, 15, 0.55);
+    }
+    .sample-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.14); color: var(--cyan); border-color: var(--border-bright);
+    }
+    .filename-input {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-family: var(--mono); font-size: 0.8rem; width: 155px;
+    }
+    textarea#codeInput {
+      width: 100%; min-height: 360px; flex: 1; resize: vertical;
+      background: #070c17; color: #cbd5e1; border: none; outline: none;
+      padding: 16px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55;
+    }
+    .pane-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-top: 1px solid var(--border);
+      background: rgba(5, 8, 15, 0.55);
+    }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+
+    /* Results Pane */
+    .results-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-height: 465px; overflow-y: auto; }
+    .score-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px; border-radius: 10px; background: rgba(5, 8, 15, 0.7);
+      border: 1px solid var(--border);
+    }
+    .score-num { font-family: var(--mono); font-size: 2.3rem; font-weight: 800; line-height: 1; }
+    .score-low { color: var(--red); }
+    .score-mid { color: var(--amber); }
+    .score-high { color: var(--emerald); }
+    .grade-chip {
+      font-family: var(--mono); font-weight: 800; font-size: 1rem;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .sev-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 6px;
+    }
+    .pill-crit { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-high { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-debt { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+
+    .finding-card {
+      background: rgba(5, 8, 15, 0.65); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .finding-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .finding-title { font-weight: 700; font-size: 0.88rem; }
+    .finding-meta { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; }
+    .finding-fix { font-size: 0.82rem; color: #86efac; }
+
+    /* Vault Contrast */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .code-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .code-card h3 { font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    pre {
+      background: #060a14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; color: #cbd5e1;
+    }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .price-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-card.featured {
+      border-color: var(--border-bright);
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0.08), var(--bg-card) 45%);
+    }
+    .price-tier { font-family: var(--mono); font-size: 0.8rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; }
+    .price-val { font-size: 2rem; font-weight: 800; margin: 10px 0 6px; }
+    .price-val span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+    .price-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+    .price-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; font-size: 0.86rem; }
+    .price-list li::before { content: "-> "; color: var(--emerald); font-family: var(--mono); }
+
+    .waitlist-bar {
+      margin-top: 28px; padding: 20px; border-radius: 14px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .waitlist-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .waitlist-form input {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; min-width: 240px; font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0;
+      color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 40px;
+    }
+
+    @media (max-width: 920px) {
+      .scanner-shell, .grid-2, .pricing-grid, .trust-strip { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-badge">CS</span>
+        <span>CryptoShift</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#scanner">Live Audit</a>
+        <a href="#vault">Matryoshka Vault</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a href="#scanner" class="nav-cta">Run 10s Audit</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="alert-pill">
+        <span class="pulse-dot"></span>
+        CIRG Nov 2026 Advisory: Standalone ML-KEM/Kyber without X25519 Hybrid Is a Single-Point-of-Failure
+      </div>
+      <h1>
+        Stop Hardcoding Math That Breaks.<br />
+        <span class="gradient-text">Audit Your Crypto-Agility in 10 Seconds.</span>
+      </h1>
+      <p class="hero-sub">
+        Zero-Trust local CBOM &amp; Post-Quantum exposure scanner plus a policy-driven Matryoshka AEAD SDK.
+        Detect MD5, 3DES, hardcoded RSA-2048, un-hybridized ML-KEM calls, and scattered crypto debt before attackers do.
+      </p>
+      <div class="hero-actions">
+        <div class="cli-box">
+          <code>pip install cryptoshift &amp;&amp; cryptoshift scan .</code>
+          <button class="btn-copy" id="copyCliBtn" type="button">Copy CLI</button>
+        </div>
+        <a href="#scanner" class="btn-primary">Try Live Browser Scanner</a>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-card">
+          <div class="k">0-100 Score</div>
+          <div class="v">AST + multi-language scanner for Python, TS/JS, Go, Java, Rust &amp; YAML</div>
+        </div>
+        <div class="trust-card">
+          <div class="k">CycloneDX 1.6</div>
+          <div class="v">Instant Cryptographic Bill of Materials (CBOM) JSON export for compliance</div>
+        </div>
+        <div class="trust-card">
+          <div class="k">Matryoshka AEAD</div>
+          <div class="v">Braided AES-256-GCM + ChaCha20-Poly1305 swapped via cryptoshift.yaml</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scanner" class="section container">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Live Crypto-Agility Sandbox</h2>
+          <p>Test a pre-loaded vulnerable microservice or paste any non-sensitive snippet to inspect your score, remediation cost, and downloadable CBOM.</p>
+        </div>
+      </div>
+
+      <div class="scanner-shell">
+        <div class="pane">
+          <div class="pane-bar">
+            <div class="sample-tabs">
+              <button class="tab-btn active" data-sample="python" type="button">Python + ML-KEM</button>
+              <button class="tab-btn" data-sample="typescript" type="button">TypeScript Auth</button>
+              <button class="tab-btn" data-sample="yaml" type="button">Config YAML</button>
+            </div>
+            <input class="filename-input" id="filenameInput" value="auth_service.py" aria-label="Filename" />
+          </div>
+          <textarea id="codeInput" spellcheck="false" aria-label="Code snippet to audit"></textarea>
+          <div class="pane-footer">
+            <span class="hint">Executed via stateless <code>POST /api/scan</code></span>
+            <button class="btn-primary" id="runAuditBtn" type="button">Run Live Audit</button>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-bar">
+            <strong style="font-size:0.88rem;">Audit Results &amp; CBOM</strong>
+            <button class="btn-secondary" id="downloadCbomBtn" type="button" style="padding:5px 10px; font-size:0.78rem;" disabled>
+              Download CBOM JSON
+            </button>
+          </div>
+          <div class="results-body" id="resultsBody">
+            <div style="color:var(--muted); font-size:0.9rem; padding:24px 8px; text-align:center;">
+              Running initial audit...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vault" class="section container">
+      <div class="section-head">
+        <div>
+          <h2>Write <code style="color:var(--cyan)">Vault.protect()</code> Once. Rotate Algorithms Forever.</h2>
+          <p>Zero custom cryptographic math. CryptoShift braids vetted <code>pyca/cryptography</code> AEAD ciphers using independent <code>HKDF-SHA256</code> subkeys and authenticated envelope headers.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="code-card">
+          <h3><span class="pill pill-debt">1. POLICY</span> cryptoshift.yaml</h3>
+          <pre>version: 1
+active_key_version: "v2"
+layers:
+  - "aes-256-gcm"
+  - "chacha20-poly1305"
+keys:
+  v1: "env:CRYPTOSHIFT_MASTER_KEY_V1"
+  v2: "env:CRYPTOSHIFT_MASTER_KEY_V2"</pre>
+        </div>
+        <div class="code-card">
+          <h3><span class="pill pill-high" style="color:#6ee7b7; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.14)">2. SDK</span> Application Code</h3>
+          <pre>from cryptoshift import Vault
+
+vault = Vault.from_yaml("cryptoshift.yaml")
+token = vault.protect(b"customer-pii-payload")
+
+# Automatically peels v1/v2 keys &amp; cipher order:
+plaintext = vault.unprotect(token)</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section container">
+      <div class="section-head">
+        <div>
+          <h2>Built for Zero-Trust Teams &amp; Regulated Pipelines</h2>
+          <p>Start locally with the open-source CLI, or automate continuous Post-Quantum readiness across every pull request.</p>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <div class="price-tier">Open Source CLI</div>
+            <div class="price-val">$0 <span>/ forever</span></div>
+            <p class="price-desc">Local-first zero-trust repository auditing &amp; Matryoshka Vault SDK.</p>
+            <ul class="price-list">
+              <li><code>pip install cryptoshift</code></li>
+              <li>Python AST + TS/Go/Java/Rust rules</li>
+              <li>CycloneDX 1.6 CBOM JSON export</li>
+              <li><code>cryptoshift.Vault</code> policy SDK</li>
+            </ul>
+          </div>
+          <a href="#scanner" class="btn-secondary" style="text-align:center;">Install &amp; Audit Now</a>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <div class="price-tier">Team CI/CD Monitor</div>
+            <div class="price-val">$99 <span>/ month</span></div>
+            <p class="price-desc">Continuous CIRG/NIST vulnerability monitoring with automated PR fixes.</p>
+            <ul class="price-list">
+              <li>Weekly CIRG &amp; NIST break alerts</li>
+              <li>Automated GitHub PR refactoring</li>
+              <li>CI gate enforcement (<code>--fail-under</code>)</li>
+              <li>Multi-repo Agility Score history</li>
+            </ul>
+          </div>
+          <a href="#waitlist" class="btn-primary" style="text-align:center;">Join Team Waitlist</a>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <div class="price-tier">Enterprise Control Plane</div>
+            <div class="price-val">Custom</div>
+            <p class="price-desc">Organization-wide CBOM ledger, KMS/HSM bridging, and audit attestations.</p>
+            <ul class="price-list">
+              <li>AWS KMS / GCP KMS / HashiCorp Vault</li>
+              <li>Org-wide CycloneDX CBOM registry</li>
+              <li>SOC2 / PCI-DSS 4.0 / CNSA 2.0 reports</li>
+              <li>Dedicated security architecture support</li>
+            </ul>
+          </div>
+          <a href="#waitlist" class="btn-secondary" style="text-align:center;">Request Architecture Call</a>
+        </div>
+      </div>
+
+      <div class="waitlist-bar" id="waitlist">
+        <div>
+          <strong>Get Weekly CIRG/NIST PQC Break Alerts + Automated PR Refactoring</strong>
+          <div style="font-size:0.86rem; color:var(--muted);">Early access for Team CI/CD Monitor ($99/mo).</div>
+        </div>
+        <form class="waitlist-form" id="waitlistForm">
+          <input type="email" id="waitlistEmail" placeholder="you@company.com" required />
+          <button type="submit" class="btn-primary">Request Early Access</button>
+        </form>
+        <div id="waitlistMsg" style="font-size:0.85rem; color:var(--emerald); display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      CryptoShift Security &mdash; Zero-Trust CBOM &amp; Post-Quantum Crypto-Agility Platform. Built with FastAPI + pyca/cryptography.
+    </div>
+  </footer>
+
+  <script>
+    const LOCAL_FALLBACK_SAMPLES = {
+      python: {
+        filename: "auth_service.py",
+        code: `import hashlib\nimport oqs\nfrom cryptography.hazmat.primitives.asymmetric import rsa\n\nJWT_SECRET = "demo-hardcoded-jwt-secret-994812"\n\ndef hash_session(session_id: str) -> str:\n    return hashlib.md5(session_id.encode()).hexdigest()\n\ndef create_signing_key():\n    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n\ndef establish_pqc_channel(peer_pk: bytes):\n    # CIRG Nov 2026 Risk: Un-hybridized ML-KEM-768 without X25519 fallback\n    kem = oqs.KeyEncapsulation("ML-KEM-768")\n    return kem.encap_secret(peer_pk)\n`
+      },
+      typescript: {
+        filename: "token_gateway.ts",
+        code: `import crypto from "node:crypto";\nimport { ml_kem768 } from "@noble/post-quantum/ml-kem";\n\nconst AES_KEY = "hardcoded-ts-aes-key-demo-only-0123";\n\nexport function hashToken(token: string): string {\n  return crypto.createHash("md5").update(token).digest("hex");\n}\n\nexport function legacyCipher(key: Buffer, iv: Buffer) {\n  return crypto.createCipheriv("des-ede3-cbc", key, iv);\n}\n\nexport function pqcSession(pk: Uint8Array) {\n  return ml_kem768.encapsulate(pk);\n}\n`
+      },
+      yaml: {
+        filename: "config.yaml",
+        code: `service: checkout-api\ntls_min_version: TLSv1.0\nkey_exchange: ML-KEM-768\nJWT_SIGNING_SECRET: "demo-yaml-secret-do-not-deploy-1234"\n`
+      }
+    };
+
+    let samples = LOCAL_FALLBACK_SAMPLES;
+    let lastCbom = null;
+
+    const codeInput = document.getElementById("codeInput");
+    const filenameInput = document.getElementById("filenameInput");
+    const resultsBody = document.getElementById("resultsBody");
+    const runAuditBtn = document.getElementById("runAuditBtn");
+    const downloadCbomBtn = document.getElementById("downloadCbomBtn");
+    const copyCliBtn = document.getElementById("copyCliBtn");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function sevBadgeClass(sev) {
+      if (sev === "CRITICAL") return "pill pill-crit";
+      if (sev === "HIGH") return "pill pill-high";
+      return "pill pill-debt";
+    }
+
+    function scoreColorClass(score) {
+      if (score >= 85) return "score-high";
+      if (score >= 55) return "score-mid";
+      return "score-low";
+    }
+
+    function renderResult(data) {
+      lastCbom = data.cbom;
+      downloadCbomBtn.disabled = !lastCbom;
+
+      const counts = data.counts_by_severity || {};
+      const crit = counts.CRITICAL || 0;
+      const high = counts.HIGH || 0;
+      const debt = counts.AGILITY_DEBT || 0;
+
+      const findingsHtml = (data.findings || []).length
+        ? data.findings.map(f => `
+          <div class="finding-card">
+            <div class="finding-top">
+              <span class="finding-title">${escapeHtml(f.title)}</span>
+              <span class="${sevBadgeClass(f.severity)}">${escapeHtml(f.severity)}</span>
+            </div>
+            <div class="finding-meta">${escapeHtml(f.file_path)}:${f.line} &bull; ${escapeHtml(f.primitive)} &bull; ${escapeHtml(f.reference)}</div>
+            <div class="finding-fix">Fix: ${escapeHtml(f.remediation)}</div>
+          </div>
+        `).join("")
+        : `<div class="finding-card" style="color:var(--emerald);">Zero cryptographic issues detected. Crypto-agility verified.</div>`;
+
+      resultsBody.innerHTML = `
+        <div class="score-banner">
+          <div>
+            <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Crypto-Agility Score</div>
+            <div class="score-num ${scoreColorClass(data.score)}">${data.score}<span style="font-size:1rem; color:var(--muted)">/100</span></div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+              Est. Remediation: <strong>${data.estimated_remediation_hours} hrs</strong> (~$${Number(data.estimated_remediation_cost_usd).toLocaleString()})
+            </div>
+          </div>
+          <div class="grade-chip">GRADE ${escapeHtml(data.grade)}</div>
+        </div>
+        <div class="sev-pills">
+          <span class="pill pill-crit">CRITICAL: ${crit}</span>
+          <span class="pill pill-high">HIGH: ${high}</span>
+          <span class="pill pill-debt">AGILITY_DEBT: ${debt}</span>
+        </div>
+        ${findingsHtml}
+      `;
+    }
+
+    async function runAudit() {
+      const code = codeInput.value.trim();
+      const filename = filenameInput.value.trim() || "snippet.py";
+      if (!code) return;
+
+      runAuditBtn.disabled = true;
+      runAuditBtn.textContent = "Auditing...";
+      try {
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, filename })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderResult(data);
+      } catch (err) {
+        resultsBody.innerHTML = `<div class="finding-card" style="color:#fca5a5;">Audit request failed: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        runAuditBtn.disabled = false;
+        runAuditBtn.textContent = "Run Live Audit";
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.dataset.sample;
+        if (samples[key]) {
+          filenameInput.value = samples[key].filename;
+          codeInput.value = samples[key].code;
+          runAudit();
+        }
+      });
+    });
+
+    runAuditBtn.addEventListener("click", runAudit);
+
+    downloadCbomBtn.addEventListener("click", () => {
+      if (!lastCbom) return;
+      const blob = new Blob([JSON.stringify(lastCbom, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cryptoshift-cbom.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    copyCliBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("pip install cryptoshift && cryptoshift scan .");
+        copyCliBtn.textContent = "Copied!";
+        setTimeout(() => { copyCliBtn.textContent = "Copy CLI"; }, 1800);
+      } catch {
+        copyCliBtn.textContent = "Copy failed";
+      }
+    });
+
+    document.getElementById("waitlistForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("waitlistEmail").value.trim();
+      const msg = document.getElementById("waitlistMsg");
+      msg.style.display = "block";
+      msg.textContent = `Confirmed: ${email} added to the Team CI/CD Monitor early-access list.`;
+      e.target.reset();
+    });
+
+    async function boot() {
+      try {
+        const res = await fetch("/api/samples");
+        if (res.ok) samples = await res.json();
+      } catch {}
+      filenameInput.value = samples.python.filename;
+      codeInput.value = samples.python.code;
+      runAudit();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

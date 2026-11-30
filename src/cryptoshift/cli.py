@@ -1,0 +1,196 @@
+"""Rich + Typer CLI entrypoint for CryptoShift."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Optional
+
+import typer
+from rich import box
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+
+from . import __version__
+from .cbom import generate_cbom
+from .models import ScanReport, Severity
+from .scanner import CryptoScanner
+from .vault import Vault
+
+app = typer.Typer(
+    name="cryptoshift",
+    help="Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner + Matryoshka AEAD Vault.",
+    no_args_is_help=True,
+)
+console = Console()
+
+_SEVERITY_STYLES = {
+    Severity.CRITICAL: "bold white on red",
+    Severity.HIGH: "bold black on yellow",
+    Severity.AGILITY_DEBT: "bold white on blue",
+}
+
+
+def _score_color(score: int) -> str:
+    if score >= 85:
+        return "bright_green"
+    if score >= 60:
+        return "yellow"
+    return "bright_red"
+
+
+def _render_report(report: ScanReport) -> None:
+    score_style = _score_color(report.agility_score)
+    crit = report.counts_by_severity.get(Severity.CRITICAL.value, 0)
+    high = report.counts_by_severity.get(Severity.HIGH.value, 0)
+    debt = report.counts_by_severity.get(Severity.AGILITY_DEBT.value, 0)
+
+    summary = Text()
+    summary.append("Crypto-Agility Score: ", style="bold white")
+    summary.append(f"{report.agility_score}/100 (Grade {report.grade})", style=f"bold {score_style}")
+    summary.append(f"   |   Files Scanned: {report.scanned_files}\n", style="dim white")
+    summary.append("Findings: ", style="bold white")
+    summary.append(f"CRITICAL: {crit}", style="bold red")
+    summary.append("  |  ", style="dim")
+    summary.append(f"HIGH (PQC/Legacy): {high}", style="bold yellow")
+    summary.append("  |  ", style="dim")
+    summary.append(f"AGILITY_DEBT: {debt}\n", style="bold cyan")
+    summary.append(
+        f"Estimated Remediation: {report.estimated_remediation_hours} hrs "
+        f"(~${report.estimated_remediation_cost_usd:,} USD)",
+        style="white",
+    )
+
+    console.print(
+        Panel(
+            summary,
+            title=f"[bold cyan]CryptoShift Zero-Trust Audit[/bold cyan] - [dim]{report.target}[/dim]",
+            border_style="cyan",
+            padding=(1, 2),
+        )
+    )
+
+    if not report.findings:
+        console.print(
+            Panel(
+                "[bold green]Zero cryptographic exposures or agility debt detected.[/bold green]",
+                border_style="green",
+            )
+        )
+        return
+
+    table = Table(
+        title="Cryptographic Exposure & Agility Debt Findings",
+        box=box.ROUNDED,
+        show_lines=True,
+        header_style="bold cyan",
+    )
+    table.add_column("Location", style="white", no_wrap=False, max_width=32)
+    table.add_column("Severity", justify="center", width=14)
+    table.add_column("Primitive / Finding", style="bold white", max_width=30)
+    table.add_column("Recommended Fix", style="green", max_width=48)
+
+    for finding in report.findings:
+        sev_badge = Text(f" {finding.severity.value} ", style=_SEVERITY_STYLES[finding.severity])
+        table.add_row(
+            f"{finding.file_path}:{finding.line}",
+            sev_badge,
+            f"{finding.primitive}\n[dim]{finding.rule_id} ({finding.reference})[/dim]",
+            finding.remediation,
+        )
+
+    console.print(table)
+    console.print(
+        Panel(
+            "[bold]Next Steps:[/bold]\n"
+            "  1. Generate policy config: [cyan]cryptoshift init[/cyan]\n"
+            "  2. Replace raw crypto calls with [cyan]Vault.protect(data)[/cyan] / [cyan]Vault.unprotect(token)[/cyan]\n"
+            "  3. Export CycloneDX CBOM: [cyan]cryptoshift scan <path> --cbom cbom.json[/cyan]",
+            title="Remediation Playbook",
+            border_style="blue",
+        )
+    )
+
+
+@app.command()
+def scan(
+    path: Path = typer.Argument(..., help="Directory or file path to audit."),
+    cbom: Optional[Path] = typer.Option(None, "--cbom", help="Write CycloneDX CBOM JSON to this file."),
+    json_output: bool = typer.Option(False, "--json", help="Print JSON scan report to stdout."),
+    fail_under: Optional[int] = typer.Option(
+        None,
+        "--fail-under",
+        min=0,
+        max=100,
+        help="Exit with code 1 if Crypto-Agility Score is below threshold.",
+    ),
+) -> None:
+    """Scan a repository or file for broken crypto, standalone PQC risks, and agility debt."""
+    if not path.exists():
+        console.print(f"[bold red]Error:[/bold red] Path does not exist: {path}")
+        raise typer.Exit(code=2)
+
+    scanner = CryptoScanner()
+    report = scanner.scan_path(path)
+
+    if cbom is not None:
+        cbom_doc = generate_cbom(report, tool_version=__version__)
+        cbom.parent.mkdir(parents=True, exist_ok=True)
+        cbom.write_text(json.dumps(cbom_doc, indent=2), encoding="utf-8")
+        if not json_output:
+            console.print(f"[green]Exported CycloneDX CBOM to[/green] [bold]{cbom}[/bold]")
+
+    if json_output:
+        typer.echo(json.dumps(report.to_dict(), indent=2))
+    else:
+        _render_report(report)
+
+    if fail_under is not None and report.agility_score < fail_under:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def init(
+    output: Path = typer.Option(Path("cryptoshift.yaml"), "--output", "-o", help="Policy file path."),
+    force: bool = typer.Option(False, "--force", help="Overwrite existing policy file."),
+) -> None:
+    """Create a starter `cryptoshift.yaml` Matryoshka AEAD policy file."""
+    if output.exists() and not force:
+        console.print(f"[yellow]Policy file already exists:[/yellow] {output} (use --force to overwrite)")
+        raise typer.Exit(code=1)
+
+    template = (
+        "version: 1\n"
+        'active_key_version: "v1"\n'
+        "layers:\n"
+        '  - "aes-256-gcm"\n'
+        '  - "chacha20-poly1305"\n'
+        "keys:\n"
+        '  v1: "env:CRYPTOSHIFT_MASTER_KEY_V1"\n'
+    )
+    output.write_text(template, encoding="utf-8")
+    console.print(f"[green]Created CryptoShift policy at[/green] [bold]{output}[/bold]")
+    console.print(f"Generate a master key with: [cyan]cryptoshift keygen[/cyan]")
+
+
+@app.command()
+def keygen() -> None:
+    """Generate a 256-bit URL-safe base64 master key for `cryptoshift.yaml`."""
+    typer.echo(Vault.generate_master_key())
+
+
+@app.command()
+def version() -> None:
+    """Display installed CryptoShift version."""
+    typer.echo(f"cryptoshift {__version__}")
+
+
+def main() -> None:
+    """Console script entrypoint."""
+    app()
+
+
+if __name__ == "__main__":
+    main()

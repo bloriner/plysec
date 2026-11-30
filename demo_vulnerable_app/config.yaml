@@ -1,0 +1,4 @@
+service: auth-gateway
+tls_min_version: TLSv1.0
+key_exchange: ML-KEM-768
+JWT_SIGNING_SECRET: "demo-yaml-secret-do-not-deploy-1234"
