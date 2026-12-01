@@ -1,0 +1,46 @@
+name: "PlySec Crypto-Agility Scan"
+description: "Scan a repository for cryptographic exposure and agility debt, export a CycloneDX CBOM, and gate CI on a crypto-agility score."
+author: "PlySec Security"
+
+inputs:
+  path:
+    description: "Directory or file to scan"
+    required: false
+    default: "."
+  fail-under:
+    description: "Fail the job if the Crypto-Agility Score is below this threshold (0-100). Leave empty to never fail on score."
+    required: false
+    default: ""
+  cbom:
+    description: "Path to write the CycloneDX CBOM JSON export. Leave empty to skip."
+    required: false
+    default: ""
+  sarif:
+    description: "Path to write SARIF output for GitHub Code Scanning. Leave empty to skip."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install PlySec
+      shell: bash
+      run: pip install "git+https://github.com/bloriner/plysec.git@main"
+
+    - name: Run PlySec scan
+      shell: bash
+      run: |
+        args=("${{ inputs.path }}")
+        if [ -n "${{ inputs.cbom }}" ]; then args+=(--cbom "${{ inputs.cbom }}"); fi
+        if [ -n "${{ inputs.sarif }}" ]; then args+=(--sarif "${{ inputs.sarif }}"); fi
+        if [ -n "${{ inputs.fail-under }}" ]; then args+=(--fail-under "${{ inputs.fail-under }}"); fi
+        plysec scan "${args[@]}"
+
+branding:
+  icon: "shield"
+  color: "blue"
