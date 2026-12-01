@@ -196,10 +196,10 @@ def simulate(
     summary.append("Risk Level: ", style="bold white")
     summary.append(f" {result['risk_level']} ", style=risk_color)
     summary.append(f"\n\n{result['summary']}\n", style="white")
-    summary.append(f"\nBlast Radius: ", style="bold white")
+    summary.append("\nBlast Radius: ", style="bold white")
     summary.append(f"{result['blast_radius_pct']}%", style="bold red" if result["blast_radius_pct"] > 0 else "green")
     summary.append(f"  ({result['affected_file_count']}/{result['total_files']} files)\n", style="dim")
-    summary.append(f"Affected Findings: ", style="bold white")
+    summary.append("Affected Findings: ", style="bold white")
     summary.append(f"{result['affected_finding_count']}", style="bold yellow")
     summary.append(f"  ({result['finding_impact_pct']}% of total findings)\n", style="dim")
 
@@ -236,7 +236,7 @@ def init(
     )
     output.write_text(template, encoding="utf-8")
     console.print(f"[green]Created PlySec policy at[/green] [bold]{output}[/bold]")
-    console.print(f"Generate a master key with: [cyan]plysec keygen[/cyan]")
+    console.print("Generate a master key with: [cyan]plysec keygen[/cyan]")
 
 
 @app.command()
