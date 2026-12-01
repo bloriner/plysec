@@ -9,21 +9,21 @@ Post-quantum migration is now ordinary engineering work: NIST has standardized M
 ## Quickstart (30 seconds)
 
 ```bash
-git clone https://github.com/bloriner/plysec.git
-cd plysec
-pip install -e .
+pip install plysec
 plysec scan ./demo_vulnerable_app
 ```
 
-A PyPI release (`pip install plysec`) is being prepared; until it lands, install from source as above.
+(From source: `git clone https://github.com/bloriner/plysec.git && cd plysec && pip install -e .`)
 
 Example output (abridged):
 
+![PlySec scan of the demo app](docs/scan-demo.svg)
+
 ```text
-╭─ PlySec Zero-Trust Audit - ./demo_vulnerable_app ─╮
-│ Crypto-Agility Score: 41/100 (Grade F)   |   Files Scanned: 6
-│ Findings: CRITICAL: 4  |  HIGH (PQC/Legacy): 3  |  AGILITY_DEBT: 2
-│ Estimated Remediation: 18.5 hrs (~$2,775 USD)
+╭─ PlySec Zero-Trust Audit - plysec/demo_vulnerable_app ─╮
+│ Crypto-Agility Score: 0/100 (Grade F)   |   Files Scanned: 4
+│ Findings: CRITICAL: 11  |  HIGH (PQC/Legacy): 6  |  AGILITY_DEBT: 3
+│ Estimated Remediation: 57.5 hrs (~$10,062 USD)
 ╰──────────────────────────────────────────────────╯
 ```
 
@@ -103,3 +103,4 @@ uvicorn api.index:app --reload
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE).
+

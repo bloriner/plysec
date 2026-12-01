@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="814" viewBox="0 0 672 814">
+<rect width="672" height="814" fill="#0d1117"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#c9d1d9">
+<text x="16" y="29" xml:space="preserve">╭──────────── PlySec Zero-Trust Audit - plysec/demo_vulnerable_app ────────────╮</text>
+<text x="16" y="46" xml:space="preserve">│                                                                              │</text>
+<text x="16" y="63" xml:space="preserve">│  Crypto-Agility Score: 0/100 (Grade F)   |   Files Scanned: 4                │</text>
+<text x="16" y="80" xml:space="preserve">│  Findings: CRITICAL: 11  |  HIGH (PQC/Legacy): 6  |  AGILITY_DEBT: 3         │</text>
+<text x="16" y="97" xml:space="preserve">│  Estimated Remediation: 57.5 hrs (~$10,062 USD)                              │</text>
+<text x="16" y="114" xml:space="preserve">│                                                                              │</text>
+<text x="16" y="131" xml:space="preserve">╰──────────────────────────────────────────────────────────────────────────────╯</text>
+<text x="16" y="148" xml:space="preserve">                 Cryptographic Exposure &amp; Agility Debt Findings                 </text>
+<text x="16" y="165" xml:space="preserve">╭────────────────────┬────────────────┬────────────────────┬───────────────────╮</text>
+<text x="16" y="182" xml:space="preserve">│                    │                │ Primitive /        │                   │</text>
+<text x="16" y="199" xml:space="preserve">│ Location           │    Severity    │ Finding            │ Recommended Fix   │</text>
+<text x="16" y="216" xml:space="preserve">├────────────────────┼────────────────┼────────────────────┼───────────────────┤</text>
+<text x="16" y="233" xml:space="preserve">│ auth_service.py:8  │    CRITICAL    │ HARDCODED_SECRET_… │ Load keys via     │</text>
+<text x="16" y="250" xml:space="preserve">│                    │                │ CS-CRIT-006        │ `env:` references │</text>
+<text x="16" y="267" xml:space="preserve">│                    │                │ (CWE-798 / OWASP   │ in plysec.yaml    │</text>
+<text x="16" y="284" xml:space="preserve">│                    │                │ A02)               │ and rotate        │</text>
+<text x="16" y="301" xml:space="preserve">│                    │                │                    │ compromised key   │</text>
+<text x="16" y="318" xml:space="preserve">│                    │                │                    │ versions.         │</text>
+<text x="16" y="335" xml:space="preserve">├────────────────────┼────────────────┼────────────────────┼───────────────────┤</text>
+<text x="16" y="352" xml:space="preserve">│ auth_service.py:10 │    CRITICAL    │ HARDCODED_PRIVATE… │ Revoke key        │</text>
+<text x="16" y="369" xml:space="preserve">│                    │                │ CS-CRIT-005        │ immediately, move │</text>
+<text x="16" y="386" xml:space="preserve">│                    │                │ (CWE-798 /         │ secrets to        │</text>
+<text x="16" y="403" xml:space="preserve">│                    │                │ Zero-Trust Secret  │ KMS/env           │</text>
+<text x="16" y="420" xml:space="preserve">│                    │                │ Hygiene)           │ injection, and    │</text>
+<text x="16" y="437" xml:space="preserve">│                    │                │                    │ wrap payload      │</text>
+<text x="16" y="454" xml:space="preserve">│                    │                │                    │ encryption in     │</text>
+<text x="16" y="471" xml:space="preserve">│                    │                │                    │ plysec.Vault.     │</text>
+<text x="16" y="488" xml:space="preserve">├────────────────────┼────────────────┼────────────────────┼───────────────────┤</text>
+<text x="16" y="505" xml:space="preserve">│ auth_service.py:18 │    CRITICAL    │ MD5                │ Replace MD5 with  │</text>
+<text x="16" y="522" xml:space="preserve">│                    │                │ CS-CRIT-001 (NIST  │ SHA-256 or        │</text>
+<text x="16" y="539" xml:space="preserve">│                    │                │ SP 800-131A /      │ HMAC-SHA256 via a │</text>
+<text x="16" y="556" xml:space="preserve">│                    │                │ CWE-328)           │ centralized       │</text>
+<text x="16" y="573" xml:space="preserve">│                    │                │                    │ policy wrapper.   │</text>
+<text x="16" y="590" xml:space="preserve">├────────────────────┼────────────────┼────────────────────┼───────────────────┤</text>
+<text x="16" y="607" xml:space="preserve">│ config.yaml:2      │    CRITICAL    │ WEAK_CONFIG_PRIMI… │ Enforce TLSv1.3   │</text>
+<text x="16" y="624" xml:space="preserve">│                    │                │ CS-CRIT-007        │ and migrate       │</text>
+<text x="16" y="641" xml:space="preserve">│                    │                │ (PCI-DSS 4.0 / RFC │ cipher            │</text>
+<text x="16" y="658" xml:space="preserve">│                    │                │ 8996)              │ configuration to  │</text>
+<text x="16" y="675" xml:space="preserve">│                    │                │                    │ plysec.yaml       │</text>
+<text x="16" y="692" xml:space="preserve">│                    │                │                    │ braided AEAD      │</text>
+<text x="16" y="709" xml:space="preserve">│                    │                │                    │ policy.           │</text>
+<text x="16" y="726" xml:space="preserve">├────────────────────┼────────────────┼────────────────────┼───────────────────┤</text>
+<text x="16" y="743" xml:space="preserve">│ config.yaml:4      │    CRITICAL    │ HARDCODED_SECRET_… │ Load keys via     │</text>
+<text x="16" y="760" xml:space="preserve">│                    │                │ CS-CRIT-006        │ `env:` references │</text>
+<text x="16" y="777" xml:space="preserve">│                    │                │ (CWE-798 / OWASP   │ in plysec.yaml    │</text>
+<text x="16" y="794" xml:space="preserve">│                    │                │ A02)               │ and rotate        │</text>
+</g></svg>
