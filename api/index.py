@@ -260,3 +260,68 @@ def serve_landing() -> FileResponse:
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="public/index.html not found.")
     return FileResponse(index_path)
+
+
+# ---------------------------------------------------------------------------
+# Vercel native handler (bypasses ASGI routing quirks in serverless runtime)
+# ---------------------------------------------------------------------------
+
+import json as _json
+from http.server import BaseHTTPRequestHandler as _BaseHandler
+from urllib.parse import urlparse as _urlparse
+
+
+class handler(_BaseHandler):
+    def _send_json(self, payload, status=200):
+        body = _json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > 200_000:
+            return {}
+        return _json.loads(self.rfile.read(length).decode("utf-8"))
+
+    def do_GET(self):
+        path = _urlparse(self.path).path
+        if path.endswith("/health"):
+            self._send_json({"status": "ok", "version": __version__, "engine": "plysec-ast-hybrid"})
+        elif path.endswith("/samples"):
+            self._send_json(SAMPLES)
+        else:
+            self._send_json({"error": "Not found."}, status=404)
+
+    def do_POST(self):
+        path = _urlparse(self.path).path
+        try:
+            payload = self._read_json()
+            code = str(payload.get("code") or "")
+            filename = Path(str(payload.get("filename") or "snippet.py")).name or "snippet.py"
+            if not code or len(code) > _MAX_CODE:
+                self._send_json({"error": "Code snippet missing or too large."}, status=422)
+                return
+            report = scan_snippet(code, filename=filename)
+            if path.endswith("/simulate"):
+                self._send_json(simulate_break(report, str(payload.get("break_algo") or "")))
+                return
+            self._send_json({
+                "score": report.agility_score,
+                "grade": report.grade,
+                "target": report.target,
+                "scanned_files": report.scanned_files,
+                "counts_by_severity": report.counts_by_severity,
+                "estimated_remediation_hours": report.estimated_remediation_hours,
+                "estimated_remediation_cost_usd": report.estimated_remediation_cost_usd,
+                "findings": [f.to_dict() for f in report.findings],
+                "cbom": generate_cbom(report, tool_version=__version__),
+                "badge_md": shield_badge_md(report.agility_score),
+            })
+        except Exception:
+            self._send_json({"error": "Internal server error."}, status=500)
+
+    def log_message(self, *args):
+        pass
