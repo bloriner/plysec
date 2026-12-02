@@ -1,11 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -34,7 +28,10 @@
     }
   ],
   "functions": {
-    "api/index.py": {
+    "api/scan.py": {
+      "includeFiles": "src/**"
+    },
+    "api/simulate.py": {
       "includeFiles": "src/**"
     }
   }
