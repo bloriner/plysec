@@ -339,9 +339,9 @@
 
     <div class="scanner-card">
       <div class="preset-tabs">
-        <button class="preset-tab active" onclick="loadPreset('pqc_exposure', this)">ðŸ”´ Post-Quantum ML-KEM Exposure</button>
-        <button class="preset-tab" onclick="loadPreset('legacy_banking', this)">ðŸŸ¡ Legacy Banking RSA/MD5</button>
-        <button class="preset-tab" onclick="loadPreset('clean_vault', this)">ðŸŸ¢ Clean Agile Vault Code</button>
+        <button class="preset-tab active" onclick="loadPreset('pqc_exposure', this)">🔴 Post-Quantum ML-KEM Exposure</button>
+        <button class="preset-tab" onclick="loadPreset('legacy_banking', this)">🟡 Legacy Banking RSA/MD5</button>
+        <button class="preset-tab" onclick="loadPreset('clean_vault', this)">🟢 Clean Agile Vault Code</button>
       </div>
       <div class="scanner-body">
         <div class="file-label" id="file-label-display">auth_service.py</div>
@@ -656,7 +656,7 @@ def decrypt_card(token: str) -> str:
   function renderFindings(findings, exposedPrimitives) {
     const list = document.getElementById('findings-list');
     if (!findings.length) {
-      list.innerHTML = '<div class="alert alert-ok">Zero cryptographic exposures detected. Score: 100/100 ðŸŽ‰</div>';
+      list.innerHTML = '<div class="alert alert-ok">Zero cryptographic exposures detected. Score: 100/100 🎉</div>';
       return;
     }
 
