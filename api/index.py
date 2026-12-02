@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json as _json
 import sys
 import time
 from collections import defaultdict
+from http.server import BaseHTTPRequestHandler as _BaseHandler
 from pathlib import Path
+from urllib.parse import urlparse as _urlparse
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -265,11 +268,6 @@ def serve_landing() -> FileResponse:
 # ---------------------------------------------------------------------------
 # Vercel native handler (bypasses ASGI routing quirks in serverless runtime)
 # ---------------------------------------------------------------------------
-
-import json as _json
-from http.server import BaseHTTPRequestHandler as _BaseHandler
-from urllib.parse import urlparse as _urlparse
-
 
 class handler(_BaseHandler):
     def _send_json(self, payload, status=200):
