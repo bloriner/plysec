@@ -160,8 +160,10 @@ async def scan_github_repo(
             if _should_scan_file(p):
                 candidates.append(rel_path)
 
-        candidates.sort(key=_file_priority)
-        selected = candidates[:max_files]
+        prod_candidates = [c for c in candidates if not _LOW_SIGNAL_PATH_RE.search(c.lower())]
+        filtered_candidates = prod_candidates or candidates
+        filtered_candidates.sort(key=_file_priority)
+        selected = filtered_candidates[:max_files]
 
         sem = asyncio.Semaphore(8)
 
@@ -195,7 +197,7 @@ async def scan_github_repo(
         "stars": int(meta.get("stargazers_count") or 0),
         "language": meta.get("language") or "Multi",
         "description": meta.get("description") or "",
-        "total_scannable_files": len(candidates),
+        "total_scannable_files": len(filtered_candidates),
         "scanned_files": report.scanned_files,
         "score": report.agility_score,
         "grade": report.grade,

@@ -118,7 +118,7 @@ SAMPLES: dict[str, dict[str, str]] = {
             "import hashlib\n"
             "import oqs\n"
             "from cryptography.hazmat.primitives.asymmetric import rsa\n\n"
-            'PATIENT_ARCHIVE_SECRET = "demo-hardcoded-hipaa-key-994812"\n\n'
+            'PATIENT_ARCHIVE_SECRET = "demo-hardcoded-hipaa-key-994812"\n\n'  # plysec:ignore
             "def hash_session(session_id: str) -> str:\n"
             "    return hashlib.md5(session_id.encode()).hexdigest()\n\n"
             "def create_archive_key():\n"
@@ -134,7 +134,7 @@ SAMPLES: dict[str, dict[str, str]] = {
         "code": (
             'import crypto from "node:crypto";\n'
             'import { ml_kem768 } from "@noble/post-quantum/ml-kem";\n\n'
-            'const AES_KEY = "hardcoded-ts-aes-key-demo-only-0123";\n\n'
+            'const AES_KEY = "hardcoded-ts-aes-key-demo-only-0123";\n\n'  # plysec:ignore
             "export function hashToken(token: string): string {\n"
             '  return crypto.createHash("md5").update(token).digest("hex");\n'
             "}\n\n"
@@ -165,7 +165,7 @@ SAMPLES: dict[str, dict[str, str]] = {
             "import hashlib\n"
             "import oqs\n"
             "from cryptography.hazmat.primitives.asymmetric import rsa\n\n"
-            'JWT_SECRET = "demo-hardcoded-jwt-secret-994812"\n\n'
+            'JWT_SECRET = "demo-hardcoded-jwt-secret-994812"\n\n'  # plysec:ignore
             "def hash_session(session_id: str) -> str:\n"
             "    return hashlib.md5(session_id.encode()).hexdigest()\n\n"
             "def create_signing_key():\n"
