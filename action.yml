@@ -1,24 +1,40 @@
-name: "PlySec Crypto-Agility Scan"
-description: "Scan a repository for cryptographic exposure and agility debt, export a CycloneDX CBOM, and gate CI on a crypto-agility score."
-author: "PlySec Security"
+name: "PlySec Crypto-Agility & PQC Audit"
+description: "Audit repositories for broken cryptography, standalone PQC risk, HNDL Mosca exposure, and export CycloneDX CBOM / SARIF."
+branding:
+  icon: "shield"
+  color: "green"
 
 inputs:
   path:
-    description: "Directory or file to scan"
+    description: "Directory or file path to audit"
     required: false
     default: "."
   fail-under:
-    description: "Fail the job if the Crypto-Agility Score is below this threshold (0-100). Leave empty to never fail on score."
+    description: "Minimum Crypto-Agility Score (0-100) before failing CI"
     required: false
-    default: ""
-  cbom:
-    description: "Path to write the CycloneDX CBOM JSON export. Leave empty to skip."
+    default: "80"
+  hndl-horizon:
+    description: "Quantum horizon Z (years) for HNDL Mosca risk evaluation"
     required: false
-    default: ""
-  sarif:
-    description: "Path to write SARIF output for GitHub Code Scanning. Leave empty to skip."
+    default: "4"
+  upload-sarif:
+    description: "Upload plysec.sarif to GitHub Code Scanning"
     required: false
-    default: ""
+    default: "true"
+
+outputs:
+  score:
+    description: "Computed Crypto-Agility Score (0-100)"
+    value: ${{ steps.run-plysec.outputs.score }}
+  grade:
+    description: "Letter grade (A-F)"
+    value: ${{ steps.run-plysec.outputs.grade }}
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 file"
+    value: "plysec.sarif"
+  cbom-file:
+    description: "Path to generated CycloneDX 1.6 CBOM JSON"
+    value: "plysec-cbom.json"
 
 runs:
   using: "composite"
@@ -30,17 +46,50 @@ runs:
 
     - name: Install PlySec
       shell: bash
-      run: pip install "git+https://github.com/bloriner/plysec.git@main"
+      run: pip install --quiet "${{ github.action_path }}"
 
-    - name: Run PlySec scan
+    - name: Run PlySec Audit
+      id: run-plysec
       shell: bash
       run: |
-        args=("${{ inputs.path }}")
-        if [ -n "${{ inputs.cbom }}" ]; then args+=(--cbom "${{ inputs.cbom }}"); fi
-        if [ -n "${{ inputs.sarif }}" ]; then args+=(--sarif "${{ inputs.sarif }}"); fi
-        if [ -n "${{ inputs.fail-under }}" ]; then args+=(--fail-under "${{ inputs.fail-under }}"); fi
-        plysec scan "${args[@]}"
+        set +e
+        plysec scan "${{ inputs.path }}" \
+          --hndl-horizon "${{ inputs.hndl-horizon }}" \
+          --cbom plysec-cbom.json \
+          --sarif plysec.sarif \
+          --json > plysec-report.json
+        SCAN_EXIT=$?
+        set -e
 
-branding:
-  icon: "shield"
-  color: "blue"
+        SCORE=$(python -c "import json; d=json.load(open('plysec-report.json')); print(d['agility_score'])")
+        GRADE=$(python -c "import json; d=json.load(open('plysec-report.json')); print(d['grade'])")
+        MOSCA=$(python -c "import json; d=json.load(open('plysec-report.json')); print(d['hndl']['mosca_status'])")
+        HEADLINE=$(python -c "import json; d=json.load(open('plysec-report.json')); print(d['hndl']['headline'])")
+        echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
+        echo "grade=${GRADE}" >> "$GITHUB_OUTPUT"
+
+        {
+          echo "## PlySec Crypto-Agility & HNDL Scorecard"
+          echo ""
+          echo "| Metric | Value |"
+          echo "|---|---|"
+          echo "| **Crypto-Agility Score** | **${SCORE}/100 (Grade ${GRADE})** |"
+          echo "| **HNDL Mosca Verdict** | \`${MOSCA}\` — ${HEADLINE} |"
+          echo "| **Artifacts** | \`plysec-cbom.json\`, \`plysec.sarif\` |"
+          echo ""
+          echo "Powered by [PlySec](https://www.plysec.dev)"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "${SCORE}" -lt "${{ inputs.fail-under }}" ]; then
+          echo "::error::PlySec Crypto-Agility Score (${SCORE}) is below threshold (${{ inputs.fail-under }})."
+          exit 1
+        fi
+        exit $SCAN_EXIT
+
+    - name: Upload SARIF to GitHub Security
+      if: always() && inputs.upload-sarif == 'true' && hashFiles('plysec.sarif') != ''
+      uses: github/codeql-action/upload-sarif@v3
+      continue-on-error: true
+      with:
+        sarif_file: plysec.sarif
+        category: plysec

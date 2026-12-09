@@ -1,18 +1,13 @@
-"""Vercel Serverless & Local FastAPI entrypoint for PlySec Live Audit â€” hardened v0.2.0."""
+"""Vercel serverless entrypoint + FastAPI ASGI app for PlySec Live Audit — v0.3.0."""
 
 from __future__ import annotations
 
-import json as _json
 import sys
-import time
-from collections import defaultdict
-from http.server import BaseHTTPRequestHandler as _BaseHandler
 from pathlib import Path
-from urllib.parse import urlparse as _urlparse
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -20,27 +15,37 @@ SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from plysec import __version__, generate_cbom, generate_sarif, scan_snippet, shield_badge_md  # noqa: E402
-from plysec.simulate import simulate_break  # noqa: E402
+from plysec import GitHubScanError, __version__, generate_badge_svg, scan_github_repo  # noqa: E402
+from plysec.github_scan import get_cached_repo_score  # noqa: E402
+from plysec.web_handlers import (  # noqa: E402
+    MAX_CODE_BYTES,
+    VercelJSONHandler,
+    check_ip_rate_limit,
+    execute_simulate_break,
+    execute_snippet_scan,
+    rate_buckets,
+)
 
-# ---------------------------------------------------------------------------
-# App & security headers middleware
-# ---------------------------------------------------------------------------
+# Re-export rate_buckets under legacy test name _rate_buckets
+_rate_buckets = rate_buckets
 
 app = FastAPI(
     title="PlySec Live Audit API",
     version=__version__,
-    description="Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner API",
-    # Strip internal detail from auto-generated error responses
+    description="Zero-Trust CBOM, HNDL Quantum Risk & Post-Quantum Crypto-Agility Scanner API",
     openapi_url="/api/openapi.json",
     docs_url=None,
     redoc_url=None,
 )
 
-# CORS â€” allow production, preview deployments, and local dev only
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://plysec.*\.vercel\.app|http://localhost(:\d+)?|http://127\.0\.0\.1(:\d+)?",
+    allow_origin_regex=(
+        r"https://(?:www\.)?plysec\.dev|"
+        r"https://plysec.*\.vercel\.app|"
+        r"http://localhost(?::\d+)?|"
+        r"http://127\.0\.0\.1(?::\d+)?"
+    ),
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Accept"],
     max_age=600,
@@ -51,19 +56,11 @@ app.add_middleware(
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path != "/api/badge":
+        response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
     return response
-
-
-# ---------------------------------------------------------------------------
-# Rate limiting â€” sliding window, per IP, in-process (burst protection)
-# ---------------------------------------------------------------------------
-
-_RATE_LIMIT = 15          # max requests per window
-_RATE_WINDOW = 60.0       # seconds
-_rate_buckets: dict[str, list[float]] = defaultdict(list)
 
 
 def _get_client_ip(request: Request) -> str:
@@ -76,71 +73,59 @@ def _get_client_ip(request: Request) -> str:
 
 
 def _check_rate_limit(request: Request) -> JSONResponse | None:
-    ip = _get_client_ip(request)
-    now = time.monotonic()
-    bucket = _rate_buckets[ip]
-    # Prune expired timestamps
-    _rate_buckets[ip] = [t for t in bucket if now - t < _RATE_WINDOW]
-    if len(_rate_buckets[ip]) >= _RATE_LIMIT:
+    if not check_ip_rate_limit(_get_client_ip(request)):
         return JSONResponse(
             {"error": "Rate limit exceeded. Maximum 15 requests per minute per IP."},
             status_code=429,
             headers={"Retry-After": "60"},
         )
-    _rate_buckets[ip].append(now)
     return None
 
-
-# ---------------------------------------------------------------------------
-# Generic exception handler â€” no stack traces in responses
-# ---------------------------------------------------------------------------
 
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     return JSONResponse({"error": "Internal server error."}, status_code=500)
 
 
-# ---------------------------------------------------------------------------
-# Request/response models â€” strict payload caps
-# ---------------------------------------------------------------------------
-
-_MAX_CODE = 50 * 1024  # 50 KB hard cap
-
-
 class ScanRequest(BaseModel):
     """Payload for live browser snippet auditing."""
-    code: str = Field(..., min_length=1, max_length=_MAX_CODE, description="Source or config snippet (max 50 KB).")
+
+    code: str = Field(..., min_length=1, max_length=MAX_CODE_BYTES)
     filename: str = Field(default="auth_service.py", min_length=1, max_length=128)
+    quantum_horizon_years: float = Field(default=4.0, ge=0.5, le=30.0)
 
 
 class SimulateRequest(BaseModel):
     """Payload for blast-radius simulation."""
-    code: str = Field(..., min_length=1, max_length=_MAX_CODE, description="Source or config snippet (max 50 KB).")
+
+    code: str = Field(..., min_length=1, max_length=MAX_CODE_BYTES)
     filename: str = Field(default="snippet.py", min_length=1, max_length=128)
-    break_algo: str = Field(..., min_length=1, max_length=64, description="Algorithm name, e.g. 'ML-KEM', 'RSA-2048'.")
+    break_algo: str = Field(..., min_length=1, max_length=64)
 
 
-# ---------------------------------------------------------------------------
-# Curated samples
-# ---------------------------------------------------------------------------
+class RepoScanRequest(BaseModel):
+    """Payload for zero-clone GitHub repository scanning."""
+
+    repo: str = Field(..., min_length=3, max_length=200)
+    quantum_horizon_years: float = Field(default=4.0, ge=0.5, le=30.0)
+
 
 SAMPLES: dict[str, dict[str, str]] = {
     "pqc_exposure": {
-        "label": "Post-Quantum ML-KEM Exposure",
-        "filename": "auth_service.py",
+        "label": "Post-Quantum ML-KEM + HNDL Risk",
+        "filename": "patient_vault_auth.py",
         "code": (
-            'import hashlib\n'
-            'import oqs\n'
-            'from cryptography.hazmat.primitives.asymmetric import rsa\n\n'
-            'JWT_SECRET = "demo-hardcoded-jwt-secret-994812"\n\n'
-            'def hash_session(session_id: str) -> str:\n'
-            '    return hashlib.md5(session_id.encode()).hexdigest()\n\n'
-            'def create_signing_key():\n'
-            '    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n\n'
-            'def establish_pqc_channel(peer_pk: bytes):\n'
-            '    # CIRG Nov 2026 Risk: Un-hybridized ML-KEM-768 without X25519 fallback\n'
+            "import hashlib\n"
+            "import oqs\n"
+            "from cryptography.hazmat.primitives.asymmetric import rsa\n\n"
+            'PATIENT_ARCHIVE_SECRET = "demo-hardcoded-hipaa-key-994812"\n\n'
+            "def hash_session(session_id: str) -> str:\n"
+            "    return hashlib.md5(session_id.encode()).hexdigest()\n\n"
+            "def create_archive_key():\n"
+            "    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n\n"
+            "def establish_pqc_channel(peer_pk: bytes):\n"
             '    kem = oqs.KeyEncapsulation("ML-KEM-768")\n'
-            '    return kem.encap_secret(peer_pk)\n'
+            "    return kem.encap_secret(peer_pk)\n"
         ),
     },
     "legacy_banking": {
@@ -150,97 +135,84 @@ SAMPLES: dict[str, dict[str, str]] = {
             'import crypto from "node:crypto";\n'
             'import { ml_kem768 } from "@noble/post-quantum/ml-kem";\n\n'
             'const AES_KEY = "hardcoded-ts-aes-key-demo-only-0123";\n\n'
-            'export function hashToken(token: string): string {\n'
+            "export function hashToken(token: string): string {\n"
             '  return crypto.createHash("md5").update(token).digest("hex");\n'
-            '}\n\n'
-            'export function legacyCipher(key: Buffer, iv: Buffer) {\n'
+            "}\n\n"
+            "export function legacyCipher(key: Buffer, iv: Buffer) {\n"
             '  return crypto.createCipheriv("des-ede3-cbc", key, iv);\n'
-            '}\n\n'
-            'export function pqcSession(pk: Uint8Array) {\n'
-            '  return ml_kem768.encapsulate(pk);\n'
-            '}\n'
+            "}\n\n"
+            "export function pqcSession(pk: Uint8Array) {\n"
+            "  return ml_kem768.encapsulate(pk);\n"
+            "}\n"
         ),
     },
     "clean_vault": {
         "label": "Clean Agile Vault Code",
         "filename": "payments.py",
         "code": (
-            'from plysec import Vault\n\n'
-            '# All crypto isolated behind policy-driven Vault abstraction\n'
-            'vault = Vault(policy_path="plysec.yaml")\n\n'
-            'def encrypt_card(card_number: str) -> str:\n'
-            '    token = vault.protect(card_number.encode())\n'
-            '    return token\n\n'
-            'def decrypt_card(token: str) -> str:\n'
-            '    return vault.unprotect(token).decode()\n'
+            "from plysec import Vault\n\n"
+            'vault = Vault.from_yaml("plysec.yaml")\n\n'
+            "def encrypt_card(card_number: str) -> str:\n"
+            "    return vault.protect(card_number.encode())\n\n"
+            "def decrypt_card(token: str) -> str:\n"
+            "    return vault.unprotect(token).decode()\n"
         ),
     },
     "python": {
         "label": "Python Microservice (Standalone ML-KEM + RSA-2048 + MD5)",
         "filename": "auth_service.py",
         "code": (
-            'import hashlib\n'
-            'import oqs\n'
-            'from cryptography.hazmat.primitives.asymmetric import rsa\n\n'
+            "import hashlib\n"
+            "import oqs\n"
+            "from cryptography.hazmat.primitives.asymmetric import rsa\n\n"
             'JWT_SECRET = "demo-hardcoded-jwt-secret-994812"\n\n'
-            'def hash_session(session_id: str) -> str:\n'
-            '    return hashlib.md5(session_id.encode()).hexdigest()\n\n'
-            'def create_signing_key():\n'
-            '    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n\n'
-            'def establish_pqc_channel(peer_pk: bytes):\n'
+            "def hash_session(session_id: str) -> str:\n"
+            "    return hashlib.md5(session_id.encode()).hexdigest()\n\n"
+            "def create_signing_key():\n"
+            "    return rsa.generate_private_key(public_exponent=65537, key_size=2048)\n\n"
+            "def establish_pqc_channel(peer_pk: bytes):\n"
             '    kem = oqs.KeyEncapsulation("ML-KEM-768")\n'
-            '    return kem.encap_secret(peer_pk)\n'
+            "    return kem.encap_secret(peer_pk)\n"
         ),
     },
 }
 
 
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
-
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Health check endpoint."""
-    return {
-        "status": "ok",
-        "version": __version__,
-        "engine": "plysec-ast-hybrid",
-    }
+    return {"status": "ok", "version": __version__, "engine": "plysec-ast-hybrid"}
 
 
 @app.get("/api/samples")
 def get_samples() -> dict[str, dict[str, str]]:
-    """Return curated vulnerable samples for the interactive browser demo."""
+    """Return curated samples for the interactive browser demo."""
     return SAMPLES
 
 
 @app.post("/api/scan")
 async def run_scan(request: Request, payload: ScanRequest) -> dict:
-    """Audit submitted code/config snippet and return Agility Score + CycloneDX CBOM."""
+    """Audit submitted code/config snippet and return Score + HNDL + Auto-Fix + CycloneDX CBOM."""
     rate_resp = _check_rate_limit(request)
     if rate_resp is not None:
         return rate_resp
+    return execute_snippet_scan(
+        payload.code,
+        filename=payload.filename,
+        quantum_horizon_years=payload.quantum_horizon_years,
+    )
 
-    # Never log submitted code snippets
-    clean_name = Path(payload.filename).name or "snippet.py"
 
-    report = scan_snippet(payload.code, filename=clean_name)
-    cbom = generate_cbom(report, tool_version=__version__)
-    badge_md = shield_badge_md(report.agility_score)
-
-    return {
-        "score": report.agility_score,
-        "grade": report.grade,
-        "target": report.target,
-        "scanned_files": report.scanned_files,
-        "counts_by_severity": report.counts_by_severity,
-        "estimated_remediation_hours": report.estimated_remediation_hours,
-        "estimated_remediation_cost_usd": report.estimated_remediation_cost_usd,
-        "findings": [f.to_dict() for f in report.findings],
-        "cbom": cbom,
-        "badge_md": badge_md,
-    }
+@app.post("/api/scan-repo")
+async def run_repo_scan(request: Request, payload: RepoScanRequest):
+    """Zero-clone live audit of any public GitHub repository."""
+    rate_resp = _check_rate_limit(request)
+    if rate_resp is not None:
+        return rate_resp
+    try:
+        return await scan_github_repo(payload.repo, quantum_horizon_years=payload.quantum_horizon_years)
+    except GitHubScanError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=exc.status_code)
 
 
 @app.post("/api/simulate")
@@ -249,10 +221,23 @@ async def run_simulate(request: Request, payload: SimulateRequest) -> dict:
     rate_resp = _check_rate_limit(request)
     if rate_resp is not None:
         return rate_resp
+    return execute_simulate_break(payload.code, filename=payload.filename, break_algo=payload.break_algo)
 
-    clean_name = Path(payload.filename).name or "snippet.py"
-    report = scan_snippet(payload.code, filename=clean_name)
-    return simulate_break(report, payload.break_algo)
+
+@app.get("/api/badge")
+async def get_badge(
+    repo: str | None = Query(default=None, max_length=160),
+    score: int | None = Query(default=None, ge=0, le=100),
+) -> Response:
+    """Return a Shields-style SVG Crypto-Agility badge for GitHub READMEs."""
+    badge_score = score
+    if repo:
+        _, badge_score = await get_cached_repo_score(repo)
+    return Response(
+        content=generate_badge_svg(badge_score),
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=300, s-maxage=3600"},
+    )
 
 
 @app.get("/")
@@ -261,65 +246,26 @@ def serve_landing() -> FileResponse:
     index_path = ROOT_DIR / "public" / "index.html"
     if not index_path.is_file():
         from fastapi import HTTPException
+
         raise HTTPException(status_code=404, detail="public/index.html not found.")
     return FileResponse(index_path)
 
 
-# ---------------------------------------------------------------------------
-# Vercel native handler (bypasses ASGI routing quirks in serverless runtime)
-# ---------------------------------------------------------------------------
-
-class handler(_BaseHandler):
-    def _send_json(self, payload, status=200):
-        body = _json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _read_json(self):
-        length = int(self.headers.get("Content-Length") or 0)
-        if length <= 0 or length > 200_000:
-            return {}
-        return _json.loads(self.rfile.read(length).decode("utf-8"))
+class handler(VercelJSONHandler):
+    """Vercel native Python handler fallback for `/api/index` or `/api/health`."""
 
     def do_GET(self):
-        path = _urlparse(self.path).path
-        if path.endswith("/health"):
-            self._send_json({"status": "ok", "version": __version__, "engine": "plysec-ast-hybrid"})
-        elif path.endswith("/samples"):
-            self._send_json(SAMPLES)
+        if self.path.endswith("/samples"):
+            self.send_json(SAMPLES)
+        elif self.path.endswith("/badge"):
+            self.handle_badge_get()
         else:
-            self._send_json({"error": "Not found."}, status=404)
+            self.handle_health_get()
 
     def do_POST(self):
-        path = _urlparse(self.path).path
-        try:
-            payload = self._read_json()
-            code = str(payload.get("code") or "")
-            filename = Path(str(payload.get("filename") or "snippet.py")).name or "snippet.py"
-            if not code or len(code) > _MAX_CODE:
-                self._send_json({"error": "Code snippet missing or too large."}, status=422)
-                return
-            report = scan_snippet(code, filename=filename)
-            if path.endswith("/simulate"):
-                self._send_json(simulate_break(report, str(payload.get("break_algo") or "")))
-                return
-            self._send_json({
-                "score": report.agility_score,
-                "grade": report.grade,
-                "target": report.target,
-                "scanned_files": report.scanned_files,
-                "counts_by_severity": report.counts_by_severity,
-                "estimated_remediation_hours": report.estimated_remediation_hours,
-                "estimated_remediation_cost_usd": report.estimated_remediation_cost_usd,
-                "findings": [f.to_dict() for f in report.findings],
-                "cbom": generate_cbom(report, tool_version=__version__),
-                "badge_md": shield_badge_md(report.agility_score),
-            })
-        except Exception:
-            self._send_json({"error": "Internal server error."}, status=500)
-
-    def log_message(self, *args):
-        pass
+        if self.path.endswith("/simulate"):
+            self.handle_simulate_post()
+        elif self.path.endswith("/scan-repo"):
+            self.handle_scan_repo_post()
+        else:
+            self.handle_scan_post()

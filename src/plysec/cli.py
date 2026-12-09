@@ -15,7 +15,11 @@ from rich.text import Text
 
 from . import __version__
 from .cbom import generate_cbom
-from .models import ScanReport, Severity
+from .fixer import generate_patch_for_path
+from .github_scan import GitHubScanError, is_github_target, scan_github_repo_sync
+from .hndl import evaluate_hndl
+from .mcp_server import serve_stdio
+from .models import Finding, ScanReport, Severity
 from .sarif import generate_sarif, shield_badge_md
 from .scanner import CryptoScanner
 from .simulate import simulate_break
@@ -23,7 +27,7 @@ from .vault import Vault
 
 app = typer.Typer(
     name="plysec",
-    help="Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner + Matryoshka AEAD Vault.",
+    help="Zero-Trust CBOM, HNDL Quantum Risk & Post-Quantum Crypto-Agility Scanner + Matryoshka AEAD Vault.",
     no_args_is_help=True,
 )
 console = Console()
@@ -43,7 +47,7 @@ def _score_color(score: int) -> str:
     return "bright_red"
 
 
-def _render_report(report: ScanReport) -> None:
+def _render_report(report: ScanReport, hndl: dict | None = None) -> None:
     score_style = _score_color(report.agility_score)
     crit = report.counts_by_severity.get(Severity.CRITICAL.value, 0)
     high = report.counts_by_severity.get(Severity.HIGH.value, 0)
@@ -64,6 +68,11 @@ def _render_report(report: ScanReport) -> None:
         f"(~${report.estimated_remediation_cost_usd:,} USD)",
         style="white",
     )
+    if hndl:
+        mosca_style = "bold red" if hndl["mosca_status"] != "SAFE" else "bold green"
+        summary.append("\nHNDL Mosca Verdict: ", style="bold white")
+        summary.append(hndl["mosca_status"], style=mosca_style)
+        summary.append(f" - {hndl['headline']}", style="dim white")
 
     console.print(
         Panel(
@@ -108,7 +117,7 @@ def _render_report(report: ScanReport) -> None:
         Panel(
             "[bold]Next Steps:[/bold]\n"
             "  1. Generate policy config: [cyan]plysec init[/cyan]\n"
-            "  2. Replace raw crypto calls with [cyan]Vault.protect(data)[/cyan] / [cyan]Vault.unprotect(token)[/cyan]\n"
+            "  2. Preview safe auto-fixes: [cyan]plysec fix <path>[/cyan]\n"
             "  3. Export CycloneDX CBOM: [cyan]plysec scan <path> --cbom cbom.json[/cyan]\n"
             "  4. Export SARIF for GitHub: [cyan]plysec scan <path> --sarif findings.sarif[/cyan]",
             title="Remediation Playbook",
@@ -117,13 +126,53 @@ def _render_report(report: ScanReport) -> None:
     )
 
 
+def _report_from_gh_result(gh_data: dict) -> ScanReport:
+    findings = [
+        Finding(
+            rule_id=f["rule_id"],
+            title=f["title"],
+            severity=Severity(f["severity"]),
+            category=f["category"],
+            primitive=f["primitive"],
+            file_path=f["file_path"],
+            line=f["line"],
+            column=f["column"],
+            snippet=f["snippet"],
+            remediation=f["remediation"],
+            remediation_hours=float(f["remediation_hours"]),
+            reference=f["reference"],
+        )
+        for f in gh_data["findings"]
+    ]
+    return ScanReport(
+        target=gh_data["target"],
+        scanned_files=gh_data["scanned_files"],
+        findings=findings,
+        agility_score=gh_data["score"],
+        grade=gh_data["grade"],
+        estimated_remediation_hours=gh_data["estimated_remediation_hours"],
+        estimated_remediation_cost_usd=gh_data["estimated_remediation_cost_usd"],
+        counts_by_severity=gh_data["counts_by_severity"],
+    )
+
+
 @app.command()
 def scan(
-    path: Path = typer.Argument(..., help="Directory or file path to audit."),
+    target: str = typer.Argument(
+        ...,
+        help="Local path OR GitHub repository (e.g. ./src, gh:owner/repo, or https://github.com/owner/repo).",
+    ),
     cbom: Optional[Path] = typer.Option(None, "--cbom", help="Write CycloneDX CBOM JSON to this file."),
     sarif: Optional[Path] = typer.Option(None, "--sarif", help="Write SARIF 2.1.0 output for GitHub Code Scanning."),
     badge: bool = typer.Option(False, "--badge", help="Print a Markdown shield badge for the README."),
     json_output: bool = typer.Option(False, "--json", help="Print JSON scan report to stdout."),
+    hndl_horizon: float = typer.Option(
+        4.0,
+        "--hndl-horizon",
+        min=0.5,
+        max=30.0,
+        help="Quantum horizon Z (years) for Mosca HNDL risk calculation.",
+    ),
     fail_under: Optional[int] = typer.Option(
         None,
         "--fail-under",
@@ -132,13 +181,26 @@ def scan(
         help="Exit with code 1 if Crypto-Agility Score is below threshold.",
     ),
 ) -> None:
-    """Scan a repository or file for broken crypto, standalone PQC risks, and agility debt."""
-    if not path.exists():
-        console.print(f"[bold red]Error:[/bold red] Path does not exist: {path}")
-        raise typer.Exit(code=2)
+    """Scan a local repository or public GitHub repo for crypto exposure, HNDL risk & agility debt."""
+    repo_slug: str | None = None
 
-    scanner = CryptoScanner()
-    report = scanner.scan_path(path)
+    if is_github_target(target):
+        try:
+            gh_data = scan_github_repo_sync(target, quantum_horizon_years=hndl_horizon)
+        except GitHubScanError as exc:
+            console.print(f"[bold red]GitHub Scan Error:[/bold red] {exc}")
+            raise typer.Exit(code=2) from exc
+        report = _report_from_gh_result(gh_data)
+        hndl = gh_data["hndl"]
+        repo_slug = gh_data["repo"]
+    else:
+        path = Path(target)
+        if not path.exists():
+            console.print(f"[bold red]Error:[/bold red] Path does not exist: {path}")
+            raise typer.Exit(code=2)
+        scanner = CryptoScanner()
+        report = scanner.scan_path(path)
+        hndl = evaluate_hndl(report, quantum_horizon_years=hndl_horizon)
 
     if cbom is not None:
         cbom_doc = generate_cbom(report, tool_version=__version__)
@@ -155,11 +217,12 @@ def scan(
             console.print(f"[green]Exported SARIF 2.1.0 to[/green] [bold]{sarif}[/bold]")
 
     if json_output:
-        typer.echo(json.dumps(report.to_dict(), indent=2))
+        payload = {**report.to_dict(), "hndl": hndl}
+        typer.echo(json.dumps(payload, indent=2))
     else:
-        _render_report(report)
+        _render_report(report, hndl=hndl)
         if badge:
-            badge_md = shield_badge_md(report.agility_score)
+            badge_md = shield_badge_md(report.agility_score, repo=repo_slug)
             console.print(Panel(badge_md, title="README Shield Badge (Markdown)", border_style="green"))
 
     if fail_under is not None and report.agility_score < fail_under:
@@ -213,6 +276,44 @@ def simulate(
         for entry in result["affected_lines"]:
             table.add_row(entry["file"], str(entry["line"]), entry["primitive"])
         console.print(table)
+
+
+@app.command()
+def fix(
+    path: Path = typer.Argument(..., help="Directory or file path to generate safe patches for."),
+    apply: bool = typer.Option(False, "--apply", help="Write mechanical fixes to disk (dry-run by default)."),
+    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Write unified diff to a .patch file."),
+) -> None:
+    """Preview (or apply) safe mechanical cryptographic fixes as a unified diff."""
+    if not path.exists():
+        console.print(f"[bold red]Error:[/bold red] Path does not exist: {path}")
+        raise typer.Exit(code=2)
+
+    result = generate_patch_for_path(path, apply=apply)
+    if output is not None and result["unified_diff"]:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(result["unified_diff"], encoding="utf-8")
+        console.print(f"[green]Wrote unified patch to[/green] [bold]{output}[/bold]")
+
+    status = "APPLIED" if apply else "DRY-RUN PREVIEW"
+    console.print(
+        Panel(
+            f"[bold]{status}[/bold] - Auto-fixable changes: [green]{result['auto_fixable_count']}[/green] | "
+            f"Vault architectural migrations needed: [yellow]{result['manual_migration_count']}[/yellow]",
+            title="[bold cyan]PlySec Auto-Fix Patcher[/bold cyan]",
+            border_style="cyan",
+        )
+    )
+    if result["unified_diff"]:
+        typer.echo(result["unified_diff"])
+    else:
+        console.print("[dim]No mechanical line patches generated.[/dim]")
+
+
+@app.command()
+def mcp() -> None:
+    """Start the PlySec MCP stdio JSON-RPC server for AI coding agents."""
+    serve_stdio()
 
 
 @app.command()

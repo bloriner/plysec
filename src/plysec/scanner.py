@@ -48,6 +48,15 @@ SUPPORTED_EXTENSIONS = {
     ".yml",
     ".json",
     ".env",
+    ".toml",
+    ".mod",
+}
+
+MANIFEST_FILENAMES = {
+    "package.json",
+    "pyproject.toml",
+    "go.mod",
+    "cargo.toml",
 }
 
 MAX_FILE_BYTES = 1_048_576  # 1 MB safety guard
@@ -114,6 +123,7 @@ class RegexRule:
 _CODE_EXTS = frozenset({".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".java", ".rs"})
 _NON_PY_CODE_EXTS = frozenset({".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".java", ".rs"})
 _CONFIG_EXTS = frozenset({".yaml", ".yml", ".json", ".env"})
+_MANIFEST_EXTS = frozenset({".manifest"})
 
 _REGEX_RULES: tuple[RegexRule, ...] = (
     RegexRule(
@@ -255,6 +265,34 @@ _REGEX_RULES: tuple[RegexRule, ...] = (
         remediation_hours=3.0,
         reference="NIST IR 8547 / Crypto-Agility Framework",
         extensions=_NON_PY_CODE_EXTS,
+    ),
+    RegexRule(
+        rule_id="CS-PKG-001",
+        title="Deprecated / Vulnerable Cryptographic Dependency",
+        severity=Severity.CRITICAL,
+        category="SUPPLY_CHAIN_CRYPTO",
+        primitive="DEPRECATED_CRYPTO_PACKAGE",
+        pattern=re.compile(
+            r"""(?i)(?:^\s*pycrypto\b|["']pycrypto["']|["']crypto-js["']|["']node-forge["']|["']md5["']\s*:|["']sha1["']\s*:)"""
+        ),
+        remediation="Remove abandoned/broken crypto dependencies (pycrypto, crypto-js, node-forge, md5) and migrate to vetted AEAD primitives via plysec.Vault.",
+        remediation_hours=4.0,
+        reference="CWE-1104 / OWASP A06 Cryptographic Supply Chain",
+        extensions=_MANIFEST_EXTS,
+    ),
+    RegexRule(
+        rule_id="CS-PKG-002",
+        title="Classical-Only or Side-Channel-Prone Crypto Dependency",
+        severity=Severity.HIGH,
+        category="SUPPLY_CHAIN_CRYPTO",
+        primitive="LEGACY_CRYPTO_PACKAGE",
+        pattern=re.compile(
+            r"""(?i)(?:^\s*(?:python-jose|rsa|ecdsa)\b|["'](?:python-jose|rsa|ecdsa|sjcl|tweetnacl)["'])"""
+        ),
+        remediation="Audit dependency for timing side-channels / lack of PQC hybrid support and abstract behind a policy wrapper.",
+        remediation_hours=3.0,
+        reference="NIST IR 8547 / Cryptographic Supply-Chain CBOM",
+        extensions=_MANIFEST_EXTS,
     ),
 )
 
@@ -507,9 +545,16 @@ def _is_wrapper_file(rel_path: str) -> bool:
     return norm.endswith("vault.py") or "/plysec/" in norm or norm.startswith("src/plysec/")
 
 
+def _is_manifest_file(name_or_path: str) -> bool:
+    name_lower = Path(name_or_path).name.lower()
+    if name_lower in MANIFEST_FILENAMES:
+        return True
+    return name_lower.startswith("requirements") and name_lower.endswith(".txt")
+
+
 def _should_scan_file(path: Path) -> bool:
     name_lower = path.name.lower()
-    if name_lower.startswith(".env"):
+    if name_lower.startswith(".env") or _is_manifest_file(name_lower):
         return True
     return path.suffix.lower() in SUPPORTED_EXTENSIONS
 
@@ -601,8 +646,14 @@ class CryptoScanner:
                     raw_crypto_locations[display_path] = (idx, match.start() + 1, match.group(0))
                     break
 
-        # 2. Multi-language & config line rules
-        rule_ext = ".env" if Path(display_path).name.lower().startswith(".env") else ext
+        # 2. Multi-language, config, and supply-chain manifest line rules
+        name_lower = Path(display_path).name.lower()
+        if _is_manifest_file(name_lower):
+            rule_ext = ".manifest"
+        elif name_lower.startswith(".env"):
+            rule_ext = ".env"
+        else:
+            rule_ext = ext
         for line_no, line_text in enumerate(lines, start=1):
             stripped = line_text.strip()
             if (
@@ -730,6 +781,40 @@ class CryptoScanner:
             snippet_mode=root.is_file(),
         )
 
+    def scan_files(
+        self,
+        files: dict[str, str],
+        *,
+        target: str = "repository",
+        snippet_mode: bool = False,
+    ) -> ScanReport:
+        """Scan an in-memory mapping of `{relative_path: content}`."""
+        all_findings: list[Finding] = []
+        raw_crypto_locations: dict[str, tuple[int, int, str]] = {}
+        scanned_files = 0
+
+        for rel_path, content in sorted(files.items()):
+            scanned_files += 1
+            ext = Path(rel_path).suffix.lower() or ".py"
+            if Path(rel_path).name.lower().startswith(".env"):
+                ext = ".env"
+            all_findings.extend(
+                self._scan_content(
+                    content=content,
+                    display_path=rel_path,
+                    ext=ext,
+                    raw_crypto_locations=raw_crypto_locations,
+                )
+            )
+
+        return self._finalize_report(
+            target=target,
+            scanned_files=scanned_files,
+            findings=all_findings,
+            raw_crypto_locations=raw_crypto_locations,
+            snippet_mode=snippet_mode,
+        )
+
     def scan_snippet(self, code: str, filename: str = "snippet.py") -> ScanReport:
         """Scan an in-memory code or configuration snippet (used by API & tests)."""
         ext = Path(filename).suffix.lower() or ".py"
@@ -754,6 +839,11 @@ class CryptoScanner:
 def scan_path(target_path: str | Path) -> ScanReport:
     """Convenience wrapper to scan a filesystem path."""
     return CryptoScanner().scan_path(target_path)
+
+
+def scan_files(files: dict[str, str], *, target: str = "repository") -> ScanReport:
+    """Convenience wrapper to scan an in-memory `{path: content}` mapping."""
+    return CryptoScanner().scan_files(files, target=target)
 
 
 def scan_snippet(code: str, filename: str = "snippet.py") -> ScanReport:

@@ -1,0 +1,7 @@
+- id: plysec-scan
+  name: PlySec Crypto-Agility & HNDL Audit
+  description: Audit staged repositories for broken cryptography, standalone PQC risk, and agility debt.
+  entry: plysec scan . --fail-under 85
+  language: python
+  pass_filenames: false
+  always_run: true

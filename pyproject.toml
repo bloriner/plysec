@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plysec"
-version = "0.2.0"
-description = "Local CBOM and crypto-agility scanner for post-quantum migration readiness, with a policy-driven AEAD vault demo"
+version = "0.3.0"
+description = "Local CBOM, HNDL Mosca quantum risk, and crypto-agility scanner for post-quantum migration readiness, with MCP server & AEAD Vault"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -18,6 +18,8 @@ keywords = [
   "cbom",
   "cyclonedx",
   "crypto-agility",
+  "hndl",
+  "mcp",
   "security-scanner",
   "aead",
   "sarif",
@@ -34,12 +36,13 @@ classifiers = [
   "Topic :: Security :: Cryptography",
 ]
 dependencies = [
-  "fastapi>=0.111.0",
-  "pydantic>=2.7.0",
   "cryptography>=42.0.0",
   "rich>=13.7.0",
   "typer>=0.12.0",
   "pyyaml>=6.0.1",
+  "httpx>=0.27.0",
+  "fastapi>=0.111.0",
+  "pydantic>=2.7.0",
 ]
 
 [project.optional-dependencies]
@@ -61,7 +64,7 @@ dev = [
 plysec = "plysec.cli:main"
 
 [project.urls]
-Homepage = "https://plysec.dev"
+Homepage = "https://www.plysec.dev"
 Repository = "https://github.com/bloriner/plysec"
 Issues = "https://github.com/bloriner/plysec/issues"
 

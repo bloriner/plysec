@@ -3,8 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PlySec — Post-Quantum Crypto-Agility Scanner</title>
-<meta name="description" content="Audit your repo's cryptographic posture in 10 seconds. Detect broken primitives, standalone PQC risk, and crypto-agility debt. CycloneDX CBOM + SARIF export." />
+<title>PlySec — Post-Quantum Crypto-Agility Scanner & HNDL Risk Engine</title>
+<meta name="description" content="Audit any GitHub repo or snippet for broken crypto, standalone PQC risk, and Harvest-Now-Decrypt-Later (HNDL) quantum exposure in 10 seconds. CycloneDX CBOM, SARIF, MCP server, and Matryoshka AEAD Vault." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.plysec.dev/" />
+<meta property="og:title" content="PlySec — Stop Hardcoding Crypto That Breaks" />
+<meta property="og:description" content="Zero-Clone GitHub Repo Scanner, HNDL Mosca Quantum Risk Calculator, Blast-Radius Simulator, and MCP Server for AI Coding Agents." />
+<meta property="og:image" content="https://www.plysec.dev/og-card.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="PlySec — Post-Quantum Crypto-Agility & HNDL Scanner" />
+<meta name="twitter:description" content="Scan any public GitHub repo in seconds. Get a Crypto-Agility Score (0-100), HNDL Mosca verdict, and live README badge." />
+<meta name="twitter:image" content="https://www.plysec.dev/og-card.svg" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090A0F'/%3E%3Cpath d='M16 4l10 4v7c0 6.5-4.3 11.4-10 13-5.7-1.6-10-6.5-10-13V8l10-4z' fill='none' stroke='%2310b981' stroke-width='2.5'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -41,10 +51,9 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ── Layout ── */
-  .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
 
-  /* ── Nav ── */
+  /* Nav */
   nav {
     border-bottom: 1px solid var(--border);
     padding: 16px 0;
@@ -55,32 +64,32 @@
     z-index: 100;
   }
   nav .inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .logo { font-family: var(--mono); font-weight: 600; font-size: 1.1rem; color: var(--emerald); letter-spacing: -0.5px; }
-  .logo span { color: var(--text-muted); }
-  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .logo { font-family: var(--mono); font-weight: 700; font-size: 1.15rem; color: #fff; letter-spacing: -0.5px; text-decoration: none; }
+  .logo span { color: var(--emerald); }
+  .nav-links { display: flex; gap: 22px; align-items: center; }
   .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color .15s; }
   .nav-links a:hover { color: var(--text); }
-  .nav-cta { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.45); padding: 7px 16px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: background .15s, color .15s; }
-  .nav-cta:hover { background: rgba(16,185,129,0.24); color: #6ee7b7; }
+  .nav-cta { background: var(--emerald); color: #000 !important; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem !important; font-weight: 600 !important; transition: opacity .15s; }
+  .nav-cta:hover { opacity: 0.85; }
 
-  /* ── Hero ── */
-  .hero { padding: 80px 0 60px; text-align: center; }
+  /* Hero */
+  .hero { padding: 74px 0 54px; text-align: center; }
   .hero-badge {
     display: inline-flex; align-items: center; gap: 8px;
     border: 1px solid var(--border-em); border-radius: 100px;
     padding: 5px 14px; font-size: 0.75rem; color: var(--text-dim);
-    font-family: var(--mono); margin-bottom: 28px;
+    font-family: var(--mono); margin-bottom: 24px;
     background: rgba(255,255,255,0.03);
   }
   .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); animation: pulse 2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
   h1 {
-    font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.15;
-    letter-spacing: -1.5px; color: #fff; max-width: 760px; margin: 0 auto 20px;
+    font-size: clamp(2.1rem, 5vw, 3.35rem); font-weight: 700; line-height: 1.12;
+    letter-spacing: -1.5px; color: #fff; max-width: 780px; margin: 0 auto 20px;
   }
   h1 em { font-style: normal; color: var(--emerald); }
-  .hero-sub { font-size: 1.05rem; color: var(--text-dim); max-width: 600px; margin: 0 auto 36px; line-height: 1.7; }
-  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .hero-sub { font-size: 1.05rem; color: var(--text-dim); max-width: 650px; margin: 0 auto 32px; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
   .btn-primary {
     background: var(--emerald); color: #000; padding: 11px 24px;
     border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
@@ -92,31 +101,40 @@
     border-radius: 8px; font-weight: 500; font-size: 0.95rem; cursor: pointer;
     border: 1px solid var(--border-em); text-decoration: none; display: inline-block; transition: border-color .15s;
   }
-  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); }
-  .trust-badge { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.35); }
+  .trust-badge { font-size: 0.76rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
   .trust-badge svg { color: var(--emerald); flex-shrink: 0; }
 
-  /* ── Install ── */
   .install-block {
     background: var(--bg-input); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px 18px; display: flex; align-items: center;
-    gap: 12px; max-width: 540px; margin: 32px auto 0; font-family: var(--mono);
+    border-radius: 10px; padding: 12px 16px; display: flex; align-items: center;
+    gap: 12px; max-width: 420px; margin: 28px auto 0; font-family: var(--mono);
     font-size: 0.875rem;
   }
-  .install-block code { flex: 1; color: var(--emerald); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .install-block code { flex: 1; color: var(--emerald); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .copy-btn {
     background: rgba(255,255,255,0.07); border: 1px solid var(--border);
     color: var(--text-dim); padding: 5px 12px; border-radius: 5px;
     font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: background .15s;
     font-family: var(--sans);
   }
-  .copy-btn:hover { background: rgba(255,255,255,0.12); }
+  .copy-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
 
-  /* ── Scanner ── */
-  .scanner-section { padding: 60px 0; }
-  .section-label { font-size: 0.75rem; font-family: var(--mono); color: var(--emerald); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  /* Scanner */
+  .scanner-section { padding: 48px 0 64px; }
+  .section-label { font-size: 0.75rem; font-family: var(--mono); color: var(--emerald); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
   h2 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 24px; }
+
+  .mode-switch {
+    display: inline-flex; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px; margin-bottom: 18px; gap: 4px; flex-wrap: wrap;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-dim); padding: 8px 16px;
+    border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .mode-btn.active { background: rgba(16,185,129,0.15); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
 
   .scanner-card {
     background: var(--bg-card); border: 1px solid var(--border);
@@ -141,39 +159,61 @@
   }
   #code-input:focus { border-color: var(--border-em); }
 
+  .repo-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+  #repo-input {
+    flex: 1; min-width: 240px; background: var(--bg-input); border: 1px solid var(--border-em);
+    border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 0.9rem;
+    padding: 12px 14px; outline: none;
+  }
+  #repo-input:focus { border-color: var(--emerald); }
+  .repo-chips { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .repo-chips span { font-size: 0.75rem; color: var(--text-muted); }
+  .repo-chip {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    color: var(--text-dim); font-family: var(--mono); font-size: 0.74rem;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: border-color .15s;
+  }
+  .repo-chip:hover { border-color: var(--emerald); color: var(--emerald); }
+
   .scanner-footer {
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; margin-top: 14px; flex-wrap: wrap;
   }
+  .footer-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   #filename-input {
     background: var(--bg-input); border: 1px solid var(--border);
     border-radius: 6px; color: var(--text-dim); font-family: var(--mono);
-    font-size: 0.8rem; padding: 7px 12px; outline: none; width: 180px;
+    font-size: 0.8rem; padding: 7px 12px; outline: none; width: 190px;
   }
-  #run-btn {
+  .horizon-select {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text-dim); font-family: var(--mono);
+    font-size: 0.78rem; padding: 7px 10px; outline: none;
+  }
+  .run-btn {
     background: var(--emerald); color: #000; border: none;
-    padding: 10px 24px; border-radius: 7px; font-weight: 600;
-    font-size: 0.9rem; cursor: pointer; transition: opacity .15s; display: flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 7px; font-weight: 600;
+    font-size: 0.9rem; cursor: pointer; transition: opacity .15s; display: inline-flex; align-items: center; gap: 8px;
   }
-  #run-btn:hover { opacity: 0.85; }
-  #run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .run-btn:hover { opacity: 0.85; }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* ── Results ── */
+  /* Results */
   #results { margin-top: 24px; display: none; }
 
   .score-card {
     background: var(--bg-input); border: 1px solid var(--border);
     border-radius: 10px; padding: 20px 24px; display: flex;
-    align-items: center; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;
+    align-items: center; gap: 20px; margin-bottom: 16px; flex-wrap: wrap;
   }
   .score-ring {
-    width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
+    width: 74px; height: 74px; border-radius: 50%; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--mono); font-size: 1.3rem; font-weight: 700;
+    font-family: var(--mono); font-size: 1.35rem; font-weight: 700;
     border: 3px solid currentColor;
   }
-  .score-details { flex: 1; min-width: 180px; }
-  .score-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
+  .score-details { flex: 1; min-width: 190px; }
+  .score-label { font-size: 0.72rem; color: var(--text-muted); font-family: var(--mono); margin-bottom: 2px; }
   .score-title { font-size: 1.1rem; font-weight: 600; }
   .score-meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
   .severity-pills { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -185,8 +225,27 @@
   .pill-high     { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
   .pill-debt     { background: rgba(34,211,238,0.12); color: #67e8f9; border: 1px solid rgba(34,211,238,0.2); }
 
-  /* ── Blast Radius ── */
-  #blast-bar { margin-bottom: 20px; display: none; }
+  /* HNDL Card */
+  .hndl-card {
+    background: var(--bg-input); border: 1px solid var(--border-em);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; display: none;
+  }
+  .hndl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hndl-title { font-size: 0.82rem; font-family: var(--mono); font-weight: 600; color: var(--cyan); }
+  .hndl-verdict { padding: 2px 10px; border-radius: 100px; font-size: 0.72rem; font-family: var(--mono); font-weight: 700; }
+  .verdict-danger { background: rgba(220,38,38,0.2); color: #f87171; border: 1px solid rgba(220,38,38,0.35); }
+  .verdict-warn   { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .verdict-safe   { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .hndl-sub { font-size: 0.83rem; color: var(--text-dim); margin-bottom: 10px; }
+  .hndl-list { display: flex; flex-direction: column; gap: 6px; }
+  .hndl-row {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 0.74rem; padding: 6px 10px;
+    background: rgba(255,255,255,0.02); border-radius: 6px; border: 1px solid var(--border);
+  }
+
+  /* Blast Radius */
+  #blast-bar { margin-bottom: 18px; display: none; }
   .blast-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
   .blast-label span { font-weight: 600; color: var(--crimson); }
   .blast-btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -198,12 +257,12 @@
   .blast-btn:hover { border-color: var(--crimson); color: var(--crimson); }
   .blast-btn.active { background: var(--crimson-bg); border-color: var(--crimson); color: #f87171; }
   .blast-result {
-    margin-top: 12px; padding: 10px 14px; border-radius: 7px;
+    margin-top: 10px; padding: 10px 14px; border-radius: 7px;
     background: var(--crimson-bg); border: 1px solid rgba(220,38,38,0.25);
     font-size: 0.82rem; color: #fca5a5; display: none; font-family: var(--mono);
   }
 
-  /* ── Findings ── */
+  /* Findings */
   .findings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
   h3 { font-size: 1rem; font-weight: 600; }
   .finding-card {
@@ -222,26 +281,43 @@
   .fc-loc { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
   .fc-fix { font-size: 0.8rem; color: var(--text-dim); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 
-  /* ── Badge & CBOM ── */
-  .output-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  /* Actions + Drawers */
+  .output-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
   .out-btn {
-    display: flex; align-items: center; gap: 7px; padding: 8px 16px;
-    border-radius: 7px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+    border-radius: 7px; font-size: 0.8rem; font-weight: 500; cursor: pointer;
     border: 1px solid var(--border-em); background: rgba(255,255,255,0.04);
     color: var(--text-dim); transition: background .15s;
   }
-  .out-btn:hover { background: rgba(255,255,255,0.09); }
-  .badge-block {
-    margin-top: 16px; display: none; background: var(--bg-input);
+  .out-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+  .drawer-block {
+    margin-top: 14px; display: none; background: var(--bg-input);
     border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
   }
-  .badge-block label { font-size: 0.72rem; color: var(--text-muted); font-family: var(--mono); display: block; margin-bottom: 8px; }
+  .drawer-block label { font-size: 0.72rem; color: var(--text-muted); font-family: var(--mono); display: block; margin-bottom: 8px; }
   .badge-row { display: flex; align-items: center; gap: 10px; }
-  #badge-md-code { flex: 1; font-family: var(--mono); font-size: 0.75rem; color: var(--emerald); background: none; border: none; outline: none; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge-input { flex: 1; font-family: var(--mono); font-size: 0.75rem; background: none; border: none; outline: none; color: var(--emerald); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .diff-pre { font-family: var(--mono); font-size: 0.76rem; color: #a7f3d0; white-space: pre-wrap; word-break: break-word; line-height: 1.5; max-height: 260px; overflow: auto; }
 
-  /* ── Pricing ── */
-  .pricing-section { padding: 80px 0; border-top: 1px solid var(--border); }
-  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 40px; }
+  /* Ecosystem / Virality Strip */
+  .ecosystem-section { padding: 64px 0; border-top: 1px solid var(--border); }
+  .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 32px; }
+  .eco-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .eco-tag { font-family: var(--mono); font-size: 0.7rem; color: var(--emerald); text-transform: uppercase; letter-spacing: 1px; }
+  .eco-card h3 { font-size: 1.05rem; }
+  .eco-card p { font-size: 0.83rem; color: var(--text-dim); }
+  .eco-pre {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: var(--mono); font-size: 0.73rem; color: #d1d5db;
+    overflow-x: auto; white-space: pre; line-height: 1.5;
+  }
+
+  /* Pricing */
+  .pricing-section { padding: 68px 0; border-top: 1px solid var(--border); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 36px; }
   .pricing-card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 14px; padding: 28px 24px; position: relative; transition: border-color .2s;
@@ -255,7 +331,7 @@
   .plan-desc { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 20px; line-height: 1.6; }
   .plan-features { list-style: none; display: flex; flex-direction: column; gap: 9px; }
   .plan-features li { font-size: 0.82rem; color: var(--text-dim); display: flex; align-items: flex-start; gap: 8px; }
-  .plan-features li::before { content: "✓"; color: var(--emerald); font-weight: 700; flex-shrink: 0; }
+  .plan-features li::before { content: "\2713"; color: var(--emerald); font-weight: 700; flex-shrink: 0; }
   .plan-btn { margin-top: 24px; display: block; text-align: center; padding: 10px; border-radius: 7px; font-size: 0.85rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none; width: 100%; transition: opacity .15s; }
   .plan-btn-free { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border-em); }
   .plan-btn-free:hover { background: rgba(255,255,255,0.12); }
@@ -264,60 +340,53 @@
   .plan-btn-ent { background: rgba(167,139,250,0.12); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
   .plan-btn-ent:hover { background: rgba(167,139,250,0.2); }
 
-  /* ── Footer ── */
   footer { border-top: 1px solid var(--border); padding: 36px 0; text-align: center; }
   footer p { font-size: 0.8rem; color: var(--text-muted); }
   footer a { color: var(--text-dim); text-decoration: none; }
   footer a:hover { color: var(--text); }
 
-  /* ── Spinner ── */
   .spinner { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin .6s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ── Empty/Error ── */
   .alert { padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; }
   .alert-err { background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.25); color: #f87171; }
   .alert-ok  { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
 
-  /* ── Responsive ── */
   @media (max-width: 600px) {
     h1 { font-size: 1.9rem; letter-spacing: -1px; }
-    .hero { padding: 48px 0 40px; }
-    .pricing-grid { grid-template-columns: 1fr; }
+    .hero { padding: 48px 0 36px; }
+    .pricing-grid, .eco-grid { grid-template-columns: 1fr; }
     .nav-links { gap: 14px; }
-    .score-card { gap: 14px; }
     #filename-input { width: 140px; }
     .scanner-footer { flex-direction: column; align-items: stretch; }
-    #run-btn { justify-content: center; }
-    .preset-tabs { gap: 0; }
+    .run-btn { justify-content: center; }
     .preset-tab { font-size: 0.72rem; padding: 10px 12px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ── NAV ── -->
 <nav>
   <div class="container inner">
-    <div class="logo">ply<span>sec</span></div>
+    <a href="/" class="logo">ply<span>sec</span></a>
     <div class="nav-links">
       <a href="#scanner">Live Scanner</a>
+      <a href="#ecosystem">GitHub Action &amp; MCP</a>
       <a href="#pricing">Pricing</a>
       <a href="https://github.com/bloriner/plysec" target="_blank" rel="noopener">GitHub</a>
-      <a href="#pricing" class="nav-cta">Get Started</a>
+      <a href="#scanner" class="nav-cta">Audit Repo</a>
     </div>
   </div>
 </nav>
 
-<!-- ── HERO ── -->
 <section class="hero">
   <div class="container">
-    <div class="hero-badge"><span class="dot"></span>Post-Quantum Ready · NIST FIPS 203/204/205 Aware</div>
+    <div class="hero-badge"><span class="dot"></span>Post-Quantum · HNDL Mosca Engine · Zero-Clone Repo Audit</div>
     <h1>Stop Hardcoding Crypto<br/>That <em>Breaks</em>.</h1>
-    <p class="hero-sub">Audit your repo's cryptographic posture in 10 seconds. Detect broken primitives, standalone PQC risk, and agility debt — with a live Crypto-Agility Score (0–100), CycloneDX CBOM, and SARIF export.</p>
+    <p class="hero-sub">Audit any public GitHub repo or snippet in seconds. Detect broken primitives, un-hybridized ML-KEM risk, cryptographic supply-chain dependencies, and Harvest-Now-Decrypt-Later (HNDL) quantum exposure.</p>
     <div class="hero-actions">
-      <a href="#scanner" class="btn-primary">Run Live Audit</a>
-      <a href="https://github.com/bloriner/plysec" class="btn-ghost" target="_blank" rel="noopener">View on GitHub →</a>
+      <a href="#scanner" class="btn-primary">Scan a GitHub Repo</a>
+      <a href="https://github.com/bloriner/plysec" class="btn-ghost" target="_blank" rel="noopener">Star on GitHub &rarr;</a>
     </div>
     <p class="trust-badge">
       <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -325,31 +394,68 @@
     </p>
     <div class="install-block">
       <code id="install-cmd">pip install plysec</code>
-      <button class="copy-btn" onclick="copyInstall(this)">Copy</button>
+      <button class="copy-btn" onclick="copyText('install-cmd', this)">Copy</button>
     </div>
   </div>
 </section>
 
-<!-- ── SCANNER ── -->
 <section class="scanner-section" id="scanner">
   <div class="container">
     <div class="section-label">Live Interactive Demo</div>
-    <h2>Instant Crypto-Agility Audit</h2>
-    <p class="section-sub">Select a preset or paste your own non-sensitive code/config snippet and hit <strong>Run Live Audit</strong>.</p>
+    <h2>Zero-Clone GitHub &amp; Snippet Auditor</h2>
+    <p class="section-sub">Scan any public GitHub repository directly or test a code snippet with HNDL Mosca scoring &amp; Blast-Radius simulation.</p>
 
-    <div class="scanner-card">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="mode-repo-btn" onclick="switchMode('repo')">Scan Public GitHub Repo</button>
+      <button class="mode-btn" id="mode-snippet-btn" onclick="switchMode('snippet')">Paste Code / Config Snippet</button>
+    </div>
+
+    <!-- Mode 1: GitHub Repo Scanner -->
+    <div class="scanner-card" id="repo-panel">
+      <div class="scanner-body">
+        <div class="file-label">GITHUB REPOSITORY SLUG OR URL (NO CLONE REQUIRED)</div>
+        <div class="repo-bar">
+          <input type="text" id="repo-input" value="bloriner/plysec" placeholder="owner/repo or https://github.com/owner/repo" />
+          <select id="repo-horizon" class="horizon-select" title="Quantum Horizon Z (Mosca Theorem)">
+            <option value="4">Q-Day Horizon: 2030 (4y)</option>
+            <option value="2">Aggressive Horizon: 2y</option>
+            <option value="7">Conservative Horizon: 7y</option>
+          </select>
+          <button id="run-repo-btn" class="run-btn" onclick="runRepoScan()">
+            <span id="repo-btn-text">&#9654; Scan GitHub Repo</span>
+          </button>
+        </div>
+        <div class="repo-chips">
+          <span>Try live:</span>
+          <button class="repo-chip" onclick="quickRepo('bloriner/plysec')">bloriner/plysec</button>
+          <button class="repo-chip" onclick="quickRepo('psf/requests')">psf/requests</button>
+          <button class="repo-chip" onclick="quickRepo('pallets/flask')">pallets/flask</button>
+          <button class="repo-chip" onclick="quickRepo('fastapi/fastapi')">fastapi/fastapi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode 2: Snippet Scanner -->
+    <div class="scanner-card" id="snippet-panel" style="display:none;">
       <div class="preset-tabs">
-        <button class="preset-tab active" onclick="loadPreset('pqc_exposure', this)">🔴 Post-Quantum ML-KEM Exposure</button>
-        <button class="preset-tab" onclick="loadPreset('legacy_banking', this)">🟡 Legacy Banking RSA/MD5</button>
-        <button class="preset-tab" onclick="loadPreset('clean_vault', this)">🟢 Clean Agile Vault Code</button>
+        <button class="preset-tab active" onclick="loadPreset('pqc_exposure', this)">Post-Quantum ML-KEM + HNDL</button>
+        <button class="preset-tab" onclick="loadPreset('legacy_banking', this)">Legacy Banking RSA/MD5</button>
+        <button class="preset-tab" onclick="loadPreset('clean_vault', this)">Clean Agile Vault Code</button>
       </div>
       <div class="scanner-body">
-        <div class="file-label" id="file-label-display">auth_service.py</div>
-        <textarea id="code-input" spellcheck="false" placeholder="Paste code or config snippet here…"></textarea>
+        <div class="file-label" id="file-label-display">patient_vault_auth.py</div>
+        <textarea id="code-input" spellcheck="false" placeholder="Paste code or config snippet here..."></textarea>
         <div class="scanner-footer">
-          <input type="text" id="filename-input" value="auth_service.py" placeholder="filename.py" />
-          <button id="run-btn" onclick="runScan()">
-            <span id="btn-text">▶ Run Live Audit</span>
+          <div class="footer-controls">
+            <input type="text" id="filename-input" value="patient_vault_auth.py" placeholder="filename.py" />
+            <select id="snippet-horizon" class="horizon-select" title="Quantum Horizon Z">
+              <option value="4">Q-Day Horizon: 2030 (4y)</option>
+              <option value="2">Aggressive Horizon: 2y</option>
+              <option value="7">Conservative Horizon: 7y</option>
+            </select>
+          </div>
+          <button id="run-btn" class="run-btn" onclick="runScan()">
+            <span id="btn-text">&#9654; Run Live Audit</span>
           </button>
         </div>
       </div>
@@ -359,12 +465,22 @@
     <div id="results">
       <div id="score-card-wrap"></div>
 
-      <!-- Blast-radius toggle bar -->
+      <!-- HNDL Mosca Card -->
+      <div id="hndl-card" class="hndl-card">
+        <div class="hndl-head">
+          <div class="hndl-title">HNDL MOSCA INEQUALITY (X + Y &gt; Z)</div>
+          <span id="hndl-verdict-badge" class="hndl-verdict"></span>
+        </div>
+        <div id="hndl-headline" class="hndl-sub"></div>
+        <div id="hndl-list" class="hndl-list"></div>
+      </div>
+
+      <!-- Blast-radius toggle bar (snippet mode) -->
       <div id="blast-bar">
         <div class="blast-label">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Simulate Algorithm Break — Blast Radius:
-          <span id="blast-pct">—</span>
+          Simulate Algorithm Break &mdash; Blast Radius:
+          <span id="blast-pct">&mdash;</span>
         </div>
         <div class="blast-btns">
           <button class="blast-btn" onclick="simulateBreak('ML-KEM', this)">ML-KEM</button>
@@ -374,84 +490,136 @@
         <div id="blast-result" class="blast-result"></div>
       </div>
 
-      <!-- Findings -->
       <div class="findings-header">
         <h3>Findings</h3>
       </div>
       <div id="findings-list"></div>
 
-      <!-- Output actions -->
       <div class="output-actions">
         <button class="out-btn" onclick="downloadCBOM()">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download CycloneDX CBOM (.json)
         </button>
-        <button class="out-btn" onclick="toggleBadge()">
+        <button class="out-btn" onclick="toggleDrawer('badge-block')">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
-          Copy README Badge
+          README Shield Badge
+        </button>
+        <button class="out-btn" id="patch-toggle-btn" style="display:none;" onclick="toggleDrawer('patch-block')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Auto-Fix Unified Diff
+        </button>
+        <button class="out-btn" id="share-btn" style="display:none;" onclick="copyShareUrl(this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Copy Shareable Report Link
         </button>
       </div>
 
-      <!-- Badge block -->
-      <div id="badge-block" class="badge-block">
-        <label>MARKDOWN — paste in your README.md</label>
+      <div id="badge-block" class="drawer-block">
+        <label>MARKDOWN &mdash; paste in your README.md (links to live report)</label>
         <div class="badge-row">
-          <input type="text" id="badge-md-code" readonly />
-          <button class="copy-btn" onclick="copyBadge(this)">Copy</button>
+          <input type="text" id="badge-md-code" class="badge-input" readonly />
+          <button class="copy-btn" onclick="copyInput('badge-md-code', this)">Copy</button>
         </div>
+      </div>
+
+      <div id="patch-block" class="drawer-block">
+        <label>UNIFIED PATCH PREVIEW (`plysec fix`)</label>
+        <pre id="patch-diff-pre" class="diff-pre"></pre>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── PRICING ── -->
+<!-- Developer Ecosystem & Virality -->
+<section class="ecosystem-section" id="ecosystem">
+  <div class="container">
+    <div class="section-label">Built for Dev Workflows</div>
+    <h2>Ship Crypto-Agility Everywhere</h2>
+    <p class="section-sub">Stop broken cryptography inside CI/CD, pre-commit hooks, and AI coding agents before it ever lands on <code>main</code>.</p>
+
+    <div class="eco-grid">
+      <div class="eco-card">
+        <div class="eco-tag">GitHub Action + SARIF</div>
+        <h3>Drop-in CI Quality Gate</h3>
+        <p>Fail PRs under your agility threshold, print an HNDL scorecard in Job Summary, and upload SARIF directly to GitHub Code Scanning.</p>
+        <pre class="eco-pre">- uses: bloriner/plysec@main
+  with:
+    path: ./src
+    fail-under: 85
+    upload-sarif: true</pre>
+      </div>
+
+      <div class="eco-card">
+        <div class="eco-tag">Model Context Protocol (MCP)</div>
+        <h3>Guardrail for AI Coding Agents</h3>
+        <p>Connect Claude Code, Cursor, or Antigravity to <code>plysec mcp</code> so your AI checks HNDL &amp; PQC rules before writing crypto code.</p>
+        <pre class="eco-pre">{
+  "mcpServers": {
+    "plysec": {
+      "command": "plysec",
+      "args": ["mcp"]
+    }
+  }
+}</pre>
+      </div>
+
+      <div class="eco-card">
+        <div class="eco-tag">Matryoshka AEAD SDK</div>
+        <h3>Policy-Driven Hot-Swap Vault</h3>
+        <p>Write <code>Vault.protect()</code> once. Rotate keys or swap <code>AES-256-GCM</code> + <code>ChaCha20-Poly1305</code> layers via YAML without touching code.</p>
+        <pre class="eco-pre">from plysec import Vault
+vault = Vault.from_yaml("plysec.yaml")
+token = vault.protect(b"patient-ssn")
+raw = vault.unprotect(token)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="pricing-section" id="pricing">
   <div class="container">
     <div class="section-label">Pricing</div>
-    <h2>Secure your crypto stack — at any scale</h2>
-    <p class="section-sub">Start free. Upgrade when you need automated alerts, CI gates, and enterprise governance.</p>
+    <h2>Secure your crypto stack &mdash; at any scale</h2>
+    <p class="section-sub">Open-source core forever. Upgrade for continuous org-wide PQC monitoring and automated PR remediation.</p>
 
     <div class="pricing-grid">
-      <!-- Free -->
       <div class="pricing-card">
         <div class="plan-name">Open Source</div>
         <div class="plan-price">$0 <span>/ forever</span></div>
-        <div class="plan-desc">Full power of the CLI scanner, Matryoshka AEAD Vault SDK, and CycloneDX CBOM export.</div>
+        <div class="plan-desc">Full CLI scanner, HNDL Mosca risk engine, MCP server, Matryoshka AEAD Vault SDK, and CycloneDX CBOM / SARIF export.</div>
         <ul class="plan-features">
-          <li>Local repo scanner (Python AST + multi-language)</li>
-          <li>Crypto-Agility Score (0–100)</li>
-          <li>CycloneDX CBOM JSON export</li>
-          <li>SARIF export for GitHub Code Scanning</li>
-          <li>Blast-Radius Simulator CLI</li>
-          <li>Matryoshka AEAD Vault SDK</li>
+          <li>Local &amp; zero-clone GitHub repo scanner</li>
+          <li>Crypto-Agility Score (0&ndash;100) &amp; Live Badges</li>
+          <li>HNDL Mosca Inequality calculator</li>
+          <li>Blast-Radius Simulator &amp; Safe Auto-Fix</li>
+          <li>Zero-dep MCP Server (`plysec mcp`)</li>
+          <li>CycloneDX 1.6 CBOM &amp; SARIF 2.1.0</li>
           <li>Apache 2.0 License</li>
         </ul>
         <a href="https://github.com/bloriner/plysec" class="plan-btn plan-btn-free" target="_blank" rel="noopener">Install Free CLI</a>
       </div>
 
-      <!-- Team -->
       <div class="pricing-card featured">
         <div class="featured-badge">MOST POPULAR</div>
         <div class="plan-name">Team CI/CD Monitor</div>
         <div class="plan-price">$99 <span>/ month</span></div>
-        <div class="plan-desc">Automated break alerts, GitHub PR refactoring, and weekly NIST FIPS compliance reports for your whole org.</div>
+        <div class="plan-desc">Automated break alerts, GitHub PR refactoring, and weekly NIST FIPS 203/204/205 compliance reports for your org.</div>
         <ul class="plan-features">
           <li>Everything in Open Source</li>
           <li>Weekly CIRG / NIST algorithm-break alerts</li>
           <li>GitHub Actions CI gate with PR annotations</li>
-          <li>Automated refactoring PRs (crypto imports → Vault)</li>
+          <li>Automated refactoring PRs (crypto &rarr; Vault)</li>
           <li>Slack / email digest of new findings</li>
-          <li>Multi-repo dashboard</li>
+          <li>Multi-repo posture dashboard</li>
           <li>Priority support</li>
         </ul>
-        <button class="plan-btn plan-btn-paid" onclick="joinWaitlist('team')">Join Waitlist →</button>
+        <button class="plan-btn plan-btn-paid" onclick="joinWaitlist('team')">Join Waitlist &rarr;</button>
       </div>
 
-      <!-- Enterprise -->
       <div class="pricing-card">
         <div class="plan-name">Enterprise Control Plane</div>
         <div class="plan-price">Custom</div>
-        <div class="plan-desc">Policy governance, air-gapped deployment, SOC 2 audit trails, and dedicated SLA for critical infrastructure.</div>
+        <div class="plan-desc">Policy governance, air-gapped deployment, SOC 2 / FedRAMP audit trails, and custom PQC migration orchestration.</div>
         <ul class="plan-features">
           <li>Everything in Team</li>
           <li>Air-gapped / on-prem deployment option</li>
@@ -459,44 +627,44 @@
           <li>SSO (SAML 2.0 / OIDC)</li>
           <li>SOC 2 Type II audit trail export</li>
           <li>Custom algorithm rule authoring</li>
-          <li>Dedicated support & SLA</li>
+          <li>Dedicated support &amp; SLA</li>
         </ul>
-        <button class="plan-btn plan-btn-ent" onclick="joinWaitlist('enterprise')">Contact Sales →</button>
+        <button class="plan-btn plan-btn-ent" onclick="joinWaitlist('enterprise')">Contact Sales &rarr;</button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── FOOTER ── -->
 <footer>
   <div class="container">
     <p>
-      <strong style="color:var(--emerald)">PlySec</strong> — Zero-Trust CBOM & Post-Quantum Crypto-Agility Scanner &nbsp;·&nbsp;
-      <a href="https://github.com/bloriner/plysec" target="_blank" rel="noopener">GitHub</a> &nbsp;·&nbsp;
+      <strong style="color:var(--emerald)">PlySec</strong> &mdash; Zero-Trust CBOM, HNDL Quantum Risk &amp; Crypto-Agility Scanner &nbsp;&middot;&nbsp;
+      <a href="https://github.com/bloriner/plysec" target="_blank" rel="noopener">GitHub</a> &nbsp;&middot;&nbsp;
+      <a href="https://pypi.org/project/plysec/" target="_blank" rel="noopener">PyPI</a> &nbsp;&middot;&nbsp;
       <a href="https://github.com/bloriner/plysec/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0</a>
     </p>
-    <p style="margin-top:8px">Built with <a href="https://cryptography.io" target="_blank" rel="noopener">pyca/cryptography</a> · NIST FIPS 203/204/205 aware · November 2026 CIRG PQC advisories</p>
+    <p style="margin-top:8px">Built with <a href="https://cryptography.io" target="_blank" rel="noopener">pyca/cryptography</a> &middot; NIST FIPS 203/204/205 aware &middot; CIRG Post-Quantum Advisories</p>
   </div>
 </footer>
 
 <script>
-  /* ── State ── */
   let lastScanData = null;
   let activeBlastAlgo = null;
+  let currentMode = 'repo';
 
   const PRESETS = {
     pqc_exposure: {
-      filename: 'auth_service.py',
+      filename: 'patient_vault_auth.py',
       code: `import hashlib
 import oqs
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-JWT_SECRET = "demo-hardcoded-jwt-secret-994812"
+PATIENT_ARCHIVE_SECRET = "demo-hardcoded-hipaa-key-994812"
 
 def hash_session(session_id: str) -> str:
     return hashlib.md5(session_id.encode()).hexdigest()
 
-def create_signing_key():
+def create_archive_key():
     return rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 def establish_pqc_channel(peer_pk: bytes):
@@ -528,19 +696,41 @@ export function pqcSession(pk: Uint8Array) {
       code: `from plysec import Vault
 
 # All crypto isolated behind policy-driven Vault abstraction
-vault = Vault(policy_path="plysec.yaml")
+vault = Vault.from_yaml("plysec.yaml")
 
 def encrypt_card(card_number: str) -> str:
-    token = vault.protect(card_number.encode())
-    return token
+    return vault.protect(card_number.encode())
 
 def decrypt_card(token: str) -> str:
     return vault.unprotect(token).decode()`
     }
   };
 
-  /* ── Init: load first preset ── */
-  window.addEventListener('DOMContentLoaded', () => { loadPreset('pqc_exposure', document.querySelector('.preset-tab')); });
+  window.addEventListener('DOMContentLoaded', () => {
+    loadPreset('pqc_exposure', document.querySelector('.preset-tab'));
+    const params = new URLSearchParams(window.location.search);
+    const repoParam = params.get('repo');
+    if (repoParam) {
+      document.getElementById('repo-input').value = repoParam;
+      switchMode('repo');
+      runRepoScan();
+      document.getElementById('scanner').scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  function switchMode(mode) {
+    currentMode = mode;
+    document.getElementById('mode-repo-btn').classList.toggle('active', mode === 'repo');
+    document.getElementById('mode-snippet-btn').classList.toggle('active', mode === 'snippet');
+    document.getElementById('repo-panel').style.display = mode === 'repo' ? 'block' : 'none';
+    document.getElementById('snippet-panel').style.display = mode === 'snippet' ? 'block' : 'none';
+    clearResults();
+  }
+
+  function quickRepo(slug) {
+    document.getElementById('repo-input').value = slug;
+    runRepoScan();
+  }
 
   function loadPreset(key, tabEl) {
     const preset = PRESETS[key];
@@ -557,50 +747,80 @@ def decrypt_card(token: str) -> str:
     lastScanData = null;
     activeBlastAlgo = null;
     document.getElementById('results').style.display = 'none';
+    document.getElementById('hndl-card').style.display = 'none';
     document.getElementById('blast-bar').style.display = 'none';
     document.getElementById('blast-result').style.display = 'none';
     document.getElementById('badge-block').style.display = 'none';
+    document.getElementById('patch-block').style.display = 'none';
+    document.getElementById('patch-toggle-btn').style.display = 'none';
+    document.getElementById('share-btn').style.display = 'none';
     document.getElementById('score-card-wrap').innerHTML = '';
     document.getElementById('findings-list').innerHTML = '';
     document.querySelectorAll('.blast-btn').forEach(b => b.classList.remove('active'));
   }
 
-  /* ── Run scan ── */
+  async function runRepoScan() {
+    const repo = document.getElementById('repo-input').value.trim();
+    const horizon = parseFloat(document.getElementById('repo-horizon').value || '4');
+    if (!repo) { showError('Enter a public GitHub repo (e.g. psf/requests).'); return; }
+
+    const btn = document.getElementById('run-repo-btn');
+    const btnText = document.getElementById('repo-btn-text');
+    btn.disabled = true;
+    btnText.innerHTML = '<div class="spinner"></div> Auditing Repo...';
+    clearResults();
+
+    try {
+      const resp = await fetch('/api/scan-repo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repo, quantum_horizon_years: horizon })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        showError(data.error || data.detail || `Error ${resp.status}`);
+        return;
+      }
+      lastScanData = data;
+      renderResults(data, true);
+    } catch (e) {
+      showError('Network error — could not reach PlySec API.');
+    } finally {
+      btn.disabled = false;
+      btnText.innerHTML = '&#9654; Scan GitHub Repo';
+    }
+  }
+
   async function runScan() {
     const code = document.getElementById('code-input').value.trim();
     const filename = document.getElementById('filename-input').value.trim() || 'snippet.py';
+    const horizon = parseFloat(document.getElementById('snippet-horizon').value || '4');
     if (!code) { showError('Please enter some code or config to scan.'); return; }
 
     const btn = document.getElementById('run-btn');
     const btnText = document.getElementById('btn-text');
     btn.disabled = true;
-    btnText.innerHTML = '<div class="spinner"></div> Scanning…';
+    btnText.innerHTML = '<div class="spinner"></div> Scanning...';
     clearResults();
 
     try {
       const resp = await fetch('/api/scan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, filename })
+        body: JSON.stringify({ code, filename, quantum_horizon_years: horizon })
       });
-
-      if (resp.status === 429) {
-        showError('Rate limit reached (15 req/min). Please wait a minute and try again.');
-        return;
-      }
+      const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}));
-        showError(err.detail || err.error || `API error ${resp.status}`);
+        showError(data.error || data.detail || `Error ${resp.status}`);
         return;
       }
-
-      lastScanData = await resp.json();
-      renderResults(lastScanData);
+      lastScanData = data;
+      renderResults(data, false);
     } catch (e) {
       showError('Network error — is the API reachable?');
     } finally {
       btn.disabled = false;
-      btnText.textContent = '▶ Run Live Audit';
+      btnText.innerHTML = '&#9654; Run Live Audit';
     }
   }
 
@@ -610,24 +830,24 @@ def decrypt_card(token: str) -> str:
     document.getElementById('score-card-wrap').innerHTML = `<div class="alert alert-err">${escHtml(msg)}</div>`;
   }
 
-  function renderResults(data) {
+  function renderResults(data, isRepo) {
     const results = document.getElementById('results');
     results.style.display = 'block';
 
-    /* Score card */
     const score = data.score;
     const color = score >= 85 ? 'var(--emerald)' : score >= 60 ? 'var(--amber)' : 'var(--crimson)';
     const crit = data.counts_by_severity['CRITICAL'] || 0;
     const high = data.counts_by_severity['HIGH'] || 0;
     const debt = data.counts_by_severity['AGILITY_DEBT'] || 0;
+    const repoMeta = isRepo ? ` &middot; ${escHtml(data.repo)} (${escHtml(data.branch)})` : '';
 
     document.getElementById('score-card-wrap').innerHTML = `
       <div class="score-card">
         <div class="score-ring" style="color:${color}">${score}</div>
         <div class="score-details">
-          <div class="score-label">CRYPTO-AGILITY SCORE / 100</div>
-          <div class="score-title" style="color:${color}">Grade ${data.grade} — ${scoreLabel(score)}</div>
-          <div class="score-meta">${data.scanned_files} file(s) scanned · ${data.estimated_remediation_hours}h remediation est. (~$${data.estimated_remediation_cost_usd.toLocaleString()})</div>
+          <div class="score-label">CRYPTO-AGILITY SCORE / 100${repoMeta}</div>
+          <div class="score-title" style="color:${color}">Grade ${data.grade} &mdash; ${scoreLabel(score)}</div>
+          <div class="score-meta">${data.scanned_files} file(s) scanned &middot; ${data.estimated_remediation_hours}h remediation est. (~$${data.estimated_remediation_cost_usd.toLocaleString()})</div>
         </div>
         <div class="severity-pills">
           <span class="pill pill-critical">CRITICAL ${crit}</span>
@@ -636,27 +856,51 @@ def decrypt_card(token: str) -> str:
         </div>
       </div>`;
 
-    /* Blast-radius bar */
-    if (data.findings && data.findings.length > 0) {
+    /* HNDL Card */
+    if (data.hndl) {
+      const hc = document.getElementById('hndl-card');
+      hc.style.display = 'block';
+      const vb = document.getElementById('hndl-verdict-badge');
+      vb.textContent = data.hndl.mosca_status;
+      vb.className = 'hndl-verdict ' + (
+        data.hndl.mosca_status === 'EXPOSED_NOW' ? 'verdict-danger' :
+        data.hndl.mosca_status === 'MOSCA_BREACH' ? 'verdict-warn' : 'verdict-safe'
+      );
+      document.getElementById('hndl-headline').textContent = data.hndl.headline;
+      const topHndl = (data.hndl.prioritized_findings || []).slice(0, 4);
+      document.getElementById('hndl-list').innerHTML = topHndl.map(h => `
+        <div class="hndl-row">
+          <span>${escHtml(h.file_path)}:${h.line} &middot; <strong>${escHtml(h.primitive)}</strong></span>
+          <span>${escHtml(h.data_classification)} | <strong>${escHtml(h.verdict)}</strong> (X=${h.shelf_life_years}y, Z=${h.horizon_years}y)</span>
+        </div>
+      `).join('');
+    }
+
+    if (!isRepo && data.findings && data.findings.length > 0) {
       document.getElementById('blast-bar').style.display = 'block';
     }
 
-    /* Badge */
     if (data.badge_md) {
       document.getElementById('badge-md-code').value = data.badge_md;
     }
 
-    /* Findings */
-    renderFindings(data.findings || []);
+    if (data.auto_fix && data.auto_fix.unified_diff) {
+      document.getElementById('patch-toggle-btn').style.display = 'inline-flex';
+      document.getElementById('patch-diff-pre').textContent = data.auto_fix.unified_diff;
+    }
 
-    /* Scroll to results */
+    if (isRepo && data.permalink) {
+      document.getElementById('share-btn').style.display = 'inline-flex';
+    }
+
+    renderFindings(data.findings || []);
     results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function renderFindings(findings, exposedPrimitives) {
     const list = document.getElementById('findings-list');
     if (!findings.length) {
-      list.innerHTML = '<div class="alert alert-ok">Zero cryptographic exposures detected. Score: 100/100 🎉</div>';
+      list.innerHTML = '<div class="alert alert-ok">Zero cryptographic exposures detected. Score: 100/100.</div>';
       return;
     }
 
@@ -669,20 +913,19 @@ def decrypt_card(token: str) -> str:
           <span class="fc-sev ${sevClass}">${escHtml(f.severity)}</span>
           <span class="fc-primitive">${escHtml(f.primitive)}</span>
         </div>
-        <div class="fc-loc">${escHtml(f.file_path)}:${f.line} · ${escHtml(f.rule_id)}</div>
+        <div class="fc-loc">${escHtml(f.file_path)}:${f.line} &middot; ${escHtml(f.rule_id)}</div>
         <div class="fc-fix">Fix: ${escHtml(f.remediation)}</div>
       </div>`;
     }).join('');
   }
 
-  /* ── Blast-radius toggle ── */
   async function simulateBreak(algo, btn) {
     if (!lastScanData) return;
 
     document.querySelectorAll('.blast-btn').forEach(b => b.classList.remove('active'));
     if (activeBlastAlgo === algo) {
       activeBlastAlgo = null;
-      document.getElementById('blast-pct').textContent = '—';
+      document.getElementById('blast-pct').textContent = '\u2014';
       document.getElementById('blast-result').style.display = 'none';
       renderFindings(lastScanData.findings);
       return;
@@ -707,21 +950,29 @@ def decrypt_card(token: str) -> str:
       br.style.display = 'block';
       br.textContent = sim.summary;
 
-      /* Highlight exposed findings */
       const pats = sim.matched_patterns || [algo.toUpperCase()];
       renderFindings(lastScanData.findings, pats);
     } catch {}
   }
 
-  /* ── Badge & CBOM ── */
-  function toggleBadge() {
-    const block = document.getElementById('badge-block');
-    block.style.display = block.style.display === 'block' ? 'none' : 'block';
+  function toggleDrawer(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
   }
 
-  function copyBadge(btn) {
-    const val = document.getElementById('badge-md-code').value;
+  function copyInput(id, btn) {
+    const val = document.getElementById(id).value;
     navigator.clipboard.writeText(val).then(() => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); });
+  }
+
+  function copyText(id, btn) {
+    const val = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(val).then(() => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); });
+  }
+
+  function copyShareUrl(btn) {
+    if (!lastScanData || !lastScanData.permalink) return;
+    navigator.clipboard.writeText(lastScanData.permalink).then(() => { btn.textContent = 'Link Copied!'; setTimeout(() => { btn.textContent = 'Copy Shareable Report Link'; }, 2000); });
   }
 
   function downloadCBOM() {
@@ -733,16 +984,10 @@ def decrypt_card(token: str) -> str:
     a.click();
   }
 
-  function copyInstall(btn) {
-    const cmd = document.getElementById('install-cmd').textContent;
-    navigator.clipboard.writeText(cmd).then(() => { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); });
-  }
-
   function joinWaitlist(tier) {
     alert(`Thanks for your interest in the ${tier === 'enterprise' ? 'Enterprise' : 'Team'} plan! Email us at hello@plysec.dev with subject "${tier === 'enterprise' ? 'Enterprise' : 'Team'} Plan Inquiry".`);
   }
 
-  /* ── Helpers ── */
   function scoreLabel(s) { return s >= 85 ? 'Crypto-Agile' : s >= 60 ? 'Needs Hardening' : 'Critical Risk'; }
 
   function escHtml(str) {

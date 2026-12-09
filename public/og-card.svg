@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090A0F"/>
+      <stop offset="100%" stop-color="#0F1420"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="48" y="48" width="1104" height="534" rx="20" fill="#0E1018" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  <circle cx="98" cy="108" r="8" fill="#10b981"/>
+  <text x="120" y="116" fill="#E8EAF0" font-family="monospace" font-size="28" font-weight="700">ply<tspan fill="#10b981">sec</tspan></text>
+  <rect x="850" y="88" width="252" height="38" rx="19" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.4)"/>
+  <text x="976" y="113" text-anchor="middle" fill="#10b981" font-family="monospace" font-size="16" font-weight="700">NIST PQC + HNDL READY</text>
+
+  <text x="90" y="230" fill="#ffffff" font-family="sans-serif" font-size="60" font-weight="800">Stop Hardcoding Crypto</text>
+  <text x="90" y="302" fill="url(#accent)" font-family="sans-serif" font-size="60" font-weight="800">That Breaks.</text>
+  <text x="90" y="365" fill="#9CA3AF" font-family="sans-serif" font-size="26">Zero-Clone GitHub Scanner · HNDL Mosca Calculator ·</text>
+  <text x="90" y="402" fill="#9CA3AF" font-family="sans-serif" font-size="26">Blast-Radius Simulator · MCP Server · Matryoshka AEAD Vault</text>
+
+  <rect x="90" y="458" width="320" height="64" rx="12" fill="#12141E" stroke="rgba(255,255,255,0.14)"/>
+  <text x="120" y="498" fill="#10b981" font-family="monospace" font-size="24" font-weight="700">$ pip install plysec</text>
+
+  <rect x="440" y="458" width="220" height="64" rx="12" fill="#12141E" stroke="rgba(255,255,255,0.14)"/>
+  <text x="550" y="496" text-anchor="middle" fill="#E8EAF0" font-family="monospace" font-size="18">CycloneDX 1.6 CBOM</text>
+
+  <rect x="685" y="458" width="200" height="64" rx="12" fill="#12141E" stroke="rgba(255,255,255,0.14)"/>
+  <text x="785" y="496" text-anchor="middle" fill="#E8EAF0" font-family="monospace" font-size="18">GitHub SARIF 2.1</text>
+
+  <rect x="910" y="458" width="192" height="64" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981"/>
+  <text x="1006" y="496" text-anchor="middle" fill="#10b981" font-family="monospace" font-size="18" font-weight="700">plysec.dev</text>
+</svg>

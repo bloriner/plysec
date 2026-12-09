@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-
-# â”€â”€ import API app â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import sys
 import time
 from pathlib import Path
@@ -21,7 +19,7 @@ from plysec import generate_sarif, scan_snippet, shield_badge_md  # noqa: E402
 from plysec.simulate import simulate_break  # noqa: E402
 from plysec.vault import Vault, VaultTamperError  # noqa: E402
 
-# â”€â”€ async test helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── async test helper ───────────────────────────────────────────────────────
 
 def _request(method: str, url: str, **kwargs) -> httpx.Response:
     async def _inner():
@@ -75,7 +73,7 @@ def _make_vault(tmp_path: Path) -> Vault:
 def test_truncated_vault_token(tmp_path: Path):
     vault = _make_vault(tmp_path)
     token = vault.protect(b"secret data")
-    # Truncate to 20 chars â€” clearly invalid
+    # Truncate to 20 chars — clearly invalid
     truncated = token[:20]
     with pytest.raises(VaultTamperError):
         vault.unprotect(truncated)
@@ -108,7 +106,7 @@ def test_vault_bit_flip(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# API: oversized payload â†’ 422
+# API: oversized payload -> 422
 # ---------------------------------------------------------------------------
 
 def test_oversized_api_payload():
@@ -124,7 +122,7 @@ def test_oversized_simulate_payload():
 
 
 # ---------------------------------------------------------------------------
-# API: rate limiting â†’ 429
+# API: rate limiting -> 429
 # ---------------------------------------------------------------------------
 
 _TEST_IP = "192.0.2.99"
@@ -251,7 +249,7 @@ def test_symlink_scan_does_not_crash(tmp_path: Path):
     except OSError:
         pytest.skip("Symlinks not supported on this platform")
 
-    # scan_snippet on the real file â€” ensure no crash with symlinks present in a dir
+    # scan_snippet on the real file — ensure no crash with symlinks present in a dir
     from plysec.scanner import scan_path
     report = scan_path(tmp_path)
     assert report.scanned_files >= 1
