@@ -139,7 +139,15 @@ async def scan_github_repo(
         meta = meta_resp.json()
         default_branch = str(meta.get("default_branch") or "main")
 
-        tree_resp = await client.get(f"{api_base}/repos/{slug}/git/trees/{default_branch}?recursive=1")
+        # Resolve immutable commit SHA when available so raw.githubusercontent.com never serves stale CDN files
+        raw_ref = default_branch
+        ref_resp = await client.get(f"{api_base}/repos/{slug}/git/ref/heads/{default_branch}")
+        if ref_resp.status_code == 200:
+            commit_sha = str(ref_resp.json().get("object", {}).get("sha") or "")
+            if commit_sha:
+                raw_ref = commit_sha
+
+        tree_resp = await client.get(f"{api_base}/repos/{slug}/git/trees/{raw_ref}?recursive=1")
         if tree_resp.status_code in (403, 429):
             raise GitHubScanError("GitHub API rate limit reached. Try again later.", status_code=429)
         if tree_resp.status_code >= 400:
@@ -170,7 +178,7 @@ async def scan_github_repo(
         async def _fetch_file(rel: str) -> tuple[str, str | None]:
             async with sem:
                 try:
-                    r = await client.get(f"{raw_base}/{slug}/{default_branch}/{rel}")
+                    r = await client.get(f"{raw_base}/{slug}/{raw_ref}/{rel}")
                     if r.status_code == 200 and "\x00" not in r.text[:2048]:
                         return rel, r.text
                 except httpx.HTTPError:
